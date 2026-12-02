@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Page frame used by the Hala invoice: a slim header and footer that repeat
+        on every page. Replaces web.external_layout for invoices only, so the
+        company "Document Layout" settings (and the old image footer) no longer
+        apply to invoices. Quotations keep the standard layout.
+    -->
+    <template id="hala_layout">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+        <t t-if="not company">
+            <t t-set="company" t-value="o.company_id if o and 'company_id' in o else res_company"/>
+        </t>
+
+        <div class="header hala-header">
+            <div class="hala-topbar"><span class="hala-topbar-red"/></div>
+            <table class="hala-w100">
+                <tr>
+                    <td class="hala-va-middle">
+                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" class="hala-logo" alt="Logo"/>
+                    </td>
+                    <td class="hala-va-middle hala-right">
+                        <img src="/hala_invoice_layout/static/img/division_logo.png" class="hala-division-logo" alt="Division"/>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="article o_report_layout_standard hala-article"
+             t-att-data-oe-model="o and o._name"
+             t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-out="0"/>
+        </div>
+
+        <div class="footer hala-footer">
+            <table class="hala-w100">
+                <tr>
+                    <td>
+                        <strong t-out="company.name"/>
+                        <t t-if="company.company_registry"> · CR <span t-out="company.company_registry"/></t>
+                        <t t-if="company.vat"> · VAT <span t-out="company.vat"/></t>
+                        <t t-if="company.city"> · <span t-out="company.city"/>, <span t-out="company.country_id.name"/></t>
+                        <t t-if="company.email"> · <span t-out="company.email"/></t>
+                        <t t-if="company.phone"> · <span t-out="company.phone"/></t>
+                    </td>
+                    <td class="hala-right hala-nowrap">
+                        Page <span class="page"/> of <span class="topage"/>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </template>
+</odoo>

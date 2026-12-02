@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================================
+         Hala bilingual tax invoice / credit note document
+         ================================================================ -->
+    <template id="report_invoice_hala">
+        <t t-call="hala_invoice_layout.hala_layout">
+            <t t-set="o" t-value="o.with_context(lang=lang)"/>
+            <t t-set="company" t-value="o.company_id"/>
+            <t t-set="cur" t-value="o.currency_id"/>
+            <t t-set="ccur" t-value="o.company_currency_id"/>
+            <t t-set="digits" t-value="cur.decimal_places"/>
+            <t t-set="partner" t-value="o.partner_id"/>
+            <t t-set="commercial" t-value="o.partner_id.commercial_partner_id"/>
+            <t t-set="is_refund" t-value="o.move_type == 'out_refund'"/>
+            <!-- Same rule as ZATCA e-invoicing in Odoo: individuals (B2C) get a Simplified Tax Invoice,
+                 companies (B2B, local or foreign) get a Tax Invoice. -->
+            <t t-set="is_simplified" t-value="commercial.company_type == 'person'"/>
+            <t t-set="product_lines" t-value="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product')"/>
+            <t t-set="discount_total" t-value="sum(l.price_unit * l.quantity * l.discount / 100.0 for l in product_lines)"/>
+            <t t-set="supply_date" t-value="('delivery_date' in o._fields and o.delivery_date) or ('l10n_sa_delivery_date' in o._fields and o.l10n_sa_delivery_date) or o.invoice_date"/>
+            <t t-set="bank" t-value="o.partner_bank_id or company.partner_id.bank_ids[:1]"/>
+            <t t-set="has_ar_name" t-value="'x_name_ar' in partner._fields"/>
+
+            <div class="page hala-invoice">
+
+                <!-- ===== Title block ===== -->
+                <table class="hala-w100 hala-title-block">
+                    <tr>
+                        <td class="hala-va-top">
+                            <div class="hala-seller-name" t-out="company.name"/>
+                            <div t-if="has_ar_name and company.partner_id.x_name_ar" class="hala-ar hala-mute" t-out="company.partner_id.x_name_ar"/>
+                            <div class="hala-mute">
+                                <span t-out="', '.join(x for x in [company.street, company.street2, company.city, company.zip, company.country_id.name] if x)"/>
+                            </div>
+                        </td>
+                        <td class="hala-va-top hala-right">
+                            <div class="hala-doc-title">
+                                <t t-if="is_refund">TAX CREDIT NOTE</t>
+                                <t t-elif="is_simplified">SIMPLIFIED TAX INVOICE</t>
+                                <t t-else="">TAX INVOICE</t>
+                            </div>
+                            <div class="hala-doc-title-ar hala-ar">
+                                <t t-if="is_refund">إشعار دائن ضريبي</t>
+                                <t t-elif="is_simplified">فاتورة ضريبية مبسطة</t>
+                                <t t-else="">فاتورة ضريبية</t>
+                            </div>
+                            <div class="hala-doc-number">
+                                <t t-if="o.state == 'draft'">DRAFT </t>
+                                <t t-if="o.state == 'cancel'">CANCELLED </t>
+                                <span t-out="o.name if o.name != '/' else ''"/>
+                            </div>
+                            <div class="hala-mute hala-small">
+                                VAT No. <strong t-out="company.vat"/>
+                                <t t-if="company.company_registry"> · CR No. <strong t-out="company.company_registry"/></t>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ===== Buyer / Seller cards ===== -->
+                <table class="hala-w100 hala-cards">
+                    <tr>
+                        <td class="hala-card-cell hala-pad-r">
+                            <div class="hala-card">
+                                <table class="hala-w100 hala-card-head"><tr>
+                                    <td>BILL TO</td><td class="hala-right hala-ar">العميل</td>
+                                </tr></table>
+                                <div class="hala-party-name" t-out="commercial.name"/>
+                                <div t-if="has_ar_name and commercial.x_name_ar" class="hala-ar" t-out="commercial.x_name_ar"/>
+                                <div t-out="partner" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
+                                <table class="hala-kv">
+                                    <tr t-if="commercial.vat">
+                                        <td class="hala-mute">VAT No.</td><td><strong t-out="commercial.vat"/></td><td class="hala-ar hala-mute hala-right">الرقم الضريبي</td>
+                                    </tr>
+                                    <tr t-if="'l10n_sa_additional_identification_number' in commercial._fields and commercial.l10n_sa_additional_identification_number">
+                                        <td class="hala-mute">ID No.</td><td><strong t-out="commercial.l10n_sa_additional_identification_number"/></td><td class="hala-ar hala-mute hala-right">رقم الهوية / السجل</td>
+                                    </tr>
+                                    <tr t-elif="commercial.company_registry if 'company_registry' in commercial._fields else False">
+                                        <td class="hala-mute">CR No.</td><td><strong t-out="commercial.company_registry"/></td><td class="hala-ar hala-mute hala-right">السجل التجاري</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                        <td class="hala-card-cell hala-pad-l">
+                            <div class="hala-card">
+                                <table class="hala-w100 hala-card-head"><tr>
+                                    <td>SELLER</td><td class="hala-right hala-ar">البائع</td>
+                                </tr></table>
+                                <div class="hala-party-name" t-out="company.name"/>
+                                <div t-if="has_ar_name and company.partner_id.x_name_ar" class="hala-ar" t-out="company.partner_id.x_name_ar"/>
+                                <div t-out="company.partner_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
+                                <table class="hala-kv">
+                                    <tr t-if="company.vat">
+                                        <td class="hala-mute">VAT No.</td><td><strong t-out="company.vat"/></td><td class="hala-ar hala-mute hala-right">الرقم الضريبي</td>
+                                    </tr>
+                                    <tr t-if="o.invoice_user_id">
+                                        <td class="hala-mute">Contact</td><td><strong t-out="o.invoice_user_id.name"/></td><td class="hala-ar hala-mute hala-right">المسؤول</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ===== Key facts strip ===== -->
+                <table class="hala-w100 hala-meta">
+                    <tr>
+                        <td>
+                            <div class="hala-lbl">Invoice Date</div><div class="hala-lbl hala-ar">تاريخ الفاتورة</div>
+                            <div class="hala-val" t-out="o.invoice_date and o.invoice_date.strftime('%d %b %Y')"/>
+                        </td>
+                        <td>
+                            <div class="hala-lbl">Supply Date</div><div class="hala-lbl hala-ar">تاريخ التوريد</div>
+                            <div class="hala-val" t-out="supply_date and supply_date.strftime('%d %b %Y')"/>
+                        </td>
+                        <td>
+                            <div class="hala-lbl">Due Date</div><div class="hala-lbl hala-ar">تاريخ الاستحقاق</div>
+                            <div class="hala-val" t-out="o.invoice_date_due and o.invoice_date_due.strftime('%d %b %Y')"/>
+                        </td>
+                        <td t-if="o.ref">
+                            <t t-if="is_refund"><div class="hala-lbl">Reason / Reference</div><div class="hala-lbl hala-ar">السبب / المرجع</div></t>
+                            <t t-else=""><div class="hala-lbl">Customer PO</div><div class="hala-lbl hala-ar">أمر الشراء</div></t>
+                            <div class="hala-val" t-out="o.ref"/>
+                        </td>
+                        <td t-if="is_refund and o.reversed_entry_id">
+                            <div class="hala-lbl">Original Invoice</div><div class="hala-lbl hala-ar">الفاتورة الأصلية</div>
+                            <div class="hala-val" t-out="o.reversed_entry_id.name"/>
+                        </td>
+                        <td t-if="o.invoice_payment_term_id">
+                            <div class="hala-lbl">Payment Terms</div><div class="hala-lbl hala-ar">شروط الدفع</div>
+                            <div class="hala-val" t-out="o.invoice_payment_term_id.name"/>
+                        </td>
+                        <td>
+                            <div class="hala-lbl">Currency</div><div class="hala-lbl hala-ar">العملة</div>
+                            <div class="hala-val" t-out="cur.name"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ===== Lines ===== -->
+                <table class="hala-lines">
+                    <thead>
+                        <tr>
+                            <th class="hala-center" style="width:4%">#</th>
+                            <th class="hala-left">Description<div class="hala-ar">الوصف</div></th>
+                            <th style="width:8%">Qty<div class="hala-ar">الكمية</div></th>
+                            <th style="width:11%">Unit Price<div class="hala-ar">سعر الوحدة</div></th>
+                            <th t-if="discount_total" style="width:7%">Disc.%<div class="hala-ar">الخصم</div></th>
+                            <th style="width:12%">Taxable Amt<div class="hala-ar">المبلغ الخاضع</div></th>
+                            <th style="width:7%">VAT %<div class="hala-ar">النسبة</div></th>
+                            <th style="width:10%">VAT<div class="hala-ar">الضريبة</div></th>
+                            <th style="width:13%">Total incl. VAT<div class="hala-ar">الإجمالي</div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="n" t-value="0"/>
+                        <t t-foreach="o.invoice_line_ids.sorted(key=lambda l: (-l.sequence, l.date, l.move_name, -l.id), reverse=True)" t-as="line">
+                            <tr t-if="line.display_type == 'line_section'" class="hala-section">
+                                <td t-att-colspan="9 if discount_total else 8" t-out="line.name"/>
+                            </tr>
+                            <tr t-elif="line.display_type == 'line_note'" class="hala-note">
+                                <td/>
+                                <td t-att-colspan="8 if discount_total else 7" t-out="line.name"/>
+                            </tr>
+                            <tr t-elif="line.display_type == 'product'">
+                                <t t-set="n" t-value="n + 1"/>
+                                <t t-set="desc" t-value="(line.name or '').split('\n')"/>
+                                <td class="hala-center hala-mute" t-out="n"/>
+                                <td class="hala-left">
+                                    <div class="hala-pname" t-out="desc[0]"/>
+                                    <div t-if="len(desc) &gt; 1" class="hala-pdesc" t-out="'\n'.join(desc[1:])"/>
+                                </td>
+                                <td>
+                                    <span t-out="line.quantity" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <span t-if="line.product_uom_id and line.product_uom_id.name not in ('Units', 'Unit')" class="hala-mute hala-small" t-out="line.product_uom_id.name"/>
+                                </td>
+                                <td t-out="line.price_unit" t-options="{'widget': 'float', 'precision': digits}"/>
+                                <td t-if="discount_total" t-out="line.discount" t-options="{'widget': 'float', 'precision': 2}"/>
+                                <td t-out="line.price_subtotal" t-options="{'widget': 'float', 'precision': digits}"/>
+                                <td t-out="', '.join(('%g' % t.amount) + '%' for t in line.tax_ids) or '0%'"/>
+                                <td t-out="line.price_total - line.price_subtotal" t-options="{'widget': 'float', 'precision': digits}"/>
+                                <td class="hala-strong" t-out="line.price_total" t-options="{'widget': 'float', 'precision': digits}"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <!-- ===== QR + words | Totals ===== -->
+                <table class="hala-w100 hala-bottom" style="page-break-inside: avoid;">
+                    <tr>
+                        <td class="hala-va-top" style="width:52%; padding-right: 6mm;">
+                            <table t-if="'l10n_sa_qr_code_str' in o._fields and o.l10n_sa_qr_code_str">
+                                <tr>
+                                    <td class="hala-va-top">
+                                        <div class="hala-qr">
+                                            <span t-out="o.l10n_sa_qr_code_str" t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 200, 'height': 200, 'img_style': 'width:26mm;height:26mm;'}"/>
+                                        </div>
+                                    </td>
+                                    <td class="hala-va-top hala-small hala-mute" style="padding-left:3mm;">
+                                        <strong class="hala-ink">ZATCA e-invoice QR</strong><br/>
+                                        <span class="hala-ar">رمز الاستجابة السريعة للفاتورة الإلكترونية</span><br/>
+                                        Scan with the ZATCA VAT app to verify this invoice.
+                                    </td>
+                                </tr>
+                            </table>
+                            <div class="hala-words">
+                                <div class="hala-lbl">Amount in words / المبلغ كتابةً</div>
+                                <div class="hala-strong" t-out="cur.amount_to_text(o.amount_total)"/>
+                                <t t-if="o.env['res.lang'].sudo().search_count([('code', '=', 'ar_001'), ('active', '=', True)])">
+                                    <div class="hala-strong hala-ar hala-rtl" t-out="cur.with_context(lang='ar_001').amount_to_text(o.amount_total)"/>
+                                </t>
+                            </div>
+                        </td>
+                        <td class="hala-va-top">
+                            <table class="hala-totals">
+                                <tr>
+                                    <td>Total excl. VAT</td><td class="hala-ar hala-center hala-mute">الإجمالي غير شامل الضريبة</td>
+                                    <td class="hala-amt" t-out="o.amount_untaxed + discount_total" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                                <tr t-if="discount_total">
+                                    <td>Discount</td><td class="hala-ar hala-center hala-mute">الخصم</td>
+                                    <td class="hala-amt" t-out="-discount_total" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                                <tr>
+                                    <td>Taxable amount</td><td class="hala-ar hala-center hala-mute">الإجمالي الخاضع للضريبة</td>
+                                    <td class="hala-amt" t-out="o.amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                                <tr>
+                                    <td>VAT</td><td class="hala-ar hala-center hala-mute">ضريبة القيمة المضافة</td>
+                                    <td class="hala-amt" t-out="o.amount_tax" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                                <tr class="hala-grand">
+                                    <td><t t-if="is_refund">Total Credit</t><t t-else="">Total Due</t></td>
+                                    <td class="hala-ar hala-center"><t t-if="is_refund">إجمالي الإشعار</t><t t-else="">المبلغ المستحق</t></td>
+                                    <td class="hala-amt" t-out="o.amount_total" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                                <!-- Paid / residual (only when printing "with payments") -->
+                                <tr t-if="print_with_payments and o.amount_residual != o.amount_total">
+                                    <td>Amount Due</td><td class="hala-ar hala-center hala-mute">المتبقي</td>
+                                    <td class="hala-amt" t-out="o.amount_residual" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                            </table>
+                            <!-- ZATCA: VAT must also be shown in SAR when invoicing in another currency -->
+                            <table t-if="cur != ccur" class="hala-totals hala-sar">
+                                <tr><td colspan="3" class="hala-lbl">Equivalent in <span t-out="ccur.name"/> / المعادل بالريال</td></tr>
+                                <tr>
+                                    <td>Taxable amount</td><td/>
+                                    <td class="hala-amt" t-out="abs(o.amount_untaxed_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
+                                </tr>
+                                <tr>
+                                    <td>VAT</td><td/>
+                                    <td class="hala-amt" t-out="abs(o.amount_tax_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total</strong></td><td/>
+                                    <td class="hala-amt" t-out="abs(o.amount_total_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ===== Exemption / zero-rate reasons (l10n_sa_edi) ===== -->
+                <t t-set="exempt_reasons" t-value="'l10n_sa_exemption_reason_code' in o.env['account.tax']._fields and product_lines.tax_ids.filtered(lambda t: t.amount == 0 and t.l10n_sa_exemption_reason_code).mapped(lambda t: t.l10n_sa_exemption_reason_code)"/>
+                <div t-if="exempt_reasons" class="hala-small hala-mute" style="margin-top:2mm;">
+                    VAT exemption / zero-rate reason: <span t-out="', '.join(exempt_reasons)"/>
+                </div>
+
+                <!-- ===== Bank | Terms ===== -->
+                <table class="hala-w100 hala-cards" style="page-break-inside: avoid;">
+                    <tr>
+                        <td class="hala-card-cell hala-pad-r">
+                            <div class="hala-card" t-if="bank">
+                                <table class="hala-w100 hala-card-head"><tr>
+                                    <td>BANK DETAILS</td><td class="hala-right hala-ar">بيانات البنك</td>
+                                </tr></table>
+                                <table class="hala-kv hala-bank">
+                                    <tr><td class="hala-mute">Beneficiary</td><td t-out="bank.acc_holder_name or company.name"/></tr>
+                                    <tr t-if="bank.bank_id"><td class="hala-mute">Bank</td><td t-out="bank.bank_id.name"/></tr>
+                                    <tr><td class="hala-mute">Account / IBAN</td><td t-out="bank.acc_number"/></tr>
+                                    <tr t-if="bank.bank_id.bic"><td class="hala-mute">SWIFT</td><td t-out="bank.bank_id.bic"/></tr>
+                                    <tr><td class="hala-mute">Reference</td><td t-out="o.payment_reference or o.name"/></tr>
+                                </table>
+                            </div>
+                        </td>
+                        <td class="hala-card-cell hala-pad-l">
+                            <div class="hala-card hala-terms" t-if="not is_html_empty(o.narration)">
+                                <table class="hala-w100 hala-card-head"><tr>
+                                    <td>TERMS &amp; NOTES</td><td class="hala-right hala-ar">الشروط والملاحظات</td>
+                                </tr></table>
+                                <div t-field="o.narration"/>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ===== Signatures ===== -->
+                <table class="hala-w100 hala-sign" style="page-break-inside: avoid;">
+                    <tr>
+                        <td class="hala-pad-r"><div class="hala-sign-line"><span>Prepared by</span><span class="hala-ar hala-float-r">أعد بواسطة</span></div></td>
+                        <td class="hala-pad-l"><div class="hala-sign-line"><span>Received by (name, signature, date)</span><span class="hala-ar hala-float-r">استلم بواسطة</span></div></td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- ================================================================
+         Route customer invoices and credit notes to the Hala document.
+         Vendor bills and anything else keep whatever template Odoo
+         (or the Saudi / GCC localisation) would normally use.
+         ================================================================ -->
+    <template id="report_invoice_route_hala" inherit_id="account.report_invoice" priority="99">
+        <xpath expr="//t[@t-foreach='docs']" position="replace">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lang" t-value="o.partner_id.lang"/>
+                <t t-if="o.move_type in ('out_invoice', 'out_refund')" t-call="hala_invoice_layout.report_invoice_hala" t-lang="lang"/>
+                <t t-else="" t-call="{{ o._get_name_invoice_report() }}" t-lang="lang"/>
+            </t>
+        </xpath>
+    </template>
+    <!-- "Invoices with payments" (account.report_invoice_with_payments) calls
+         account.report_invoice with print_with_payments=True, so it is covered too. -->
+</odoo>

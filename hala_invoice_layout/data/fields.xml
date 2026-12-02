@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Arabic legal name, printed under the English name for seller and buyer.
+         Fill it on the customer, and on your own company's contact record. -->
+    <record id="field_res_partner_x_name_ar" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_partner"/>
+        <field name="name">x_name_ar</field>
+        <field name="field_description">Arabic Name</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+    </record>
+</odoo>

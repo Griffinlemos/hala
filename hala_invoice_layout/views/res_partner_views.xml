@@ -18,6 +18,11 @@
             <xpath expr="//field[@name='acc_number']" position="after">
                 <field name="x_iban" placeholder="SA00 0000 0000 0000 0000 0000"/>
             </xpath>
+            <!-- Name printed as "Beneficiary Name" on invoices. Some Odoo 19 builds hide
+                 this field; show it here so it can be set even on trusted accounts. -->
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="acc_holder_name" string="Beneficiary Name (on invoice)" placeholder="e.g. Hala Material Handling Company"/>
+            </xpath>
         </field>
     </record>
     <record id="view_move_form_hala_signature" model="ir.ui.view">

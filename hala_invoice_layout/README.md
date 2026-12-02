@@ -17,7 +17,8 @@ It is a *data-only* module (XML + CSS + one image, no Python), so it installs on
 - ZATCA QR code on page 1 next to the totals (uses Odoo's own `l10n_sa_qr_code_str`).
 - Amount in words in English and Arabic (Arabic needs the Arabic language activated).
 - SAR equivalents of taxable amount, VAT and total when the invoice is in another currency.
-- Bank details as text (from the invoice's *Recipient Bank*), invoice terms, signature lines,
+- Bank details as text (from the invoice's *Recipient Bank*), invoice terms, signature lines
+  (optional signature image uploaded on each invoice, Signature tab),
   footer with page X of Y.
 
 ## Before installing (5 minutes of data clean-up)

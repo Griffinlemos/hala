@@ -51,7 +51,7 @@
                                 <t t-if="o.state == 'cancel'">CANCELLED </t>
                                 <span t-out="o.name if o.name != '/' else ''"/>
                             </div>
-                            <div class="hala-mute hala-small">
+                            <div class="hala-mute hala-small hala-nowrap">
                                 VAT No. <strong t-out="company.vat"/>
                                 <t t-if="company.company_registry"> · CR No. <strong t-out="company.company_registry"/></t>
                             </div>
@@ -195,7 +195,7 @@
                                 <tr>
                                     <td class="hala-va-top">
                                         <div class="hala-qr">
-                                            <span t-out="o.l10n_sa_qr_code_str" t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 200, 'height': 200, 'img_style': 'width:30mm;height:30mm;'}"/>
+                                            <span t-out="o.l10n_sa_qr_code_str" t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 200, 'height': 200, 'img_style': 'width:27mm;height:27mm;'}"/>
                                         </div>
                                     </td>
                                     <td class="hala-va-top hala-small hala-mute" style="padding-left:3mm;">
@@ -301,8 +301,15 @@
                 <!-- ===== Signatures ===== -->
                 <table class="table-borderless o_ignore_layout_styling hala-w100 hala-sign" style="page-break-inside: avoid;">
                     <tr>
-                        <td class="hala-pad-r"><div class="hala-sign-line"><span>Prepared by</span><span class="hala-ar hala-float-r">أعد بواسطة</span></div></td>
-                        <td class="hala-pad-l"><div class="hala-sign-line"><span>Received by (name, signature, date)</span><span class="hala-ar hala-float-r">استلم بواسطة</span></div></td>
+                        <td class="hala-pad-r hala-va-bottom">
+                            <t t-set="sig" t-value="'x_invoice_signature' in o._fields and o.x_invoice_signature"/>
+                            <t t-set="signer" t-value="'x_invoice_signatory' in o._fields and o.x_invoice_signatory"/>
+                            <div class="hala-sign-space">
+                                <img t-if="sig" t-att-src="image_data_uri(sig)" class="hala-sign-img" alt="Signature"/>
+                                <div t-if="signer" class="hala-small hala-strong" t-out="signer"/>
+                            </div>
+                            <div class="hala-sign-line"><span>Prepared by</span><span class="hala-ar hala-float-r">أعد بواسطة</span></div></td>
+                        <td class="hala-pad-l hala-va-bottom"><div class="hala-sign-line"><span>Received by (name, signature, date)</span><span class="hala-ar hala-float-r">استلم بواسطة</span></div></td>
                     </tr>
                 </table>
             </div>

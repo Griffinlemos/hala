@@ -17,4 +17,19 @@
         <field name="ttype">char</field>
         <field name="state">manual</field>
     </record>
+    <!-- Signature uploaded on each invoice, printed above "Prepared by". -->
+    <record id="field_account_move_x_invoice_signature" model="ir.model.fields">
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="name">x_invoice_signature</field>
+        <field name="field_description">Signature</field>
+        <field name="ttype">binary</field>
+        <field name="state">manual</field>
+    </record>
+    <record id="field_account_move_x_invoice_signatory" model="ir.model.fields">
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="name">x_invoice_signatory</field>
+        <field name="field_description">Signed by (name / title)</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+    </record>
 </odoo>

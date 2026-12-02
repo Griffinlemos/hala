@@ -195,7 +195,7 @@
                                 <tr>
                                     <td class="hala-va-top">
                                         <div class="hala-qr">
-                                            <span t-out="o.l10n_sa_qr_code_str" t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 200, 'height': 200, 'img_style': 'width:26mm;height:26mm;'}"/>
+                                            <span t-out="o.l10n_sa_qr_code_str" t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 200, 'height': 200, 'img_style': 'width:30mm;height:30mm;'}"/>
                                         </div>
                                     </td>
                                     <td class="hala-va-top hala-small hala-mute" style="padding-left:3mm;">

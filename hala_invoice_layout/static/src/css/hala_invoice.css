@@ -1,7 +1,7 @@
 /* Hala tax invoice (brand blue and red at 60% strength). Written for wkhtmltopdf (old WebKit): tables and floats only, no flex/grid. */
 .hala-invoice, .hala-header, .hala-footer {
     font-family: "Lato", "Noto Sans", "Noto Sans Arabic", "DejaVu Sans", sans-serif;
-    color: #1F2430; font-size: 12px; line-height: 1.35;
+    color: #0F1218; font-size: 14.6px; line-height: 1.35;
 }
 /* Reset: Bootstrap 5 table borders show up in wkhtmltopdf PDFs, so clear them first.
    The specific borders below are re-applied with later, equally specific rules. */
@@ -20,9 +20,9 @@
 .hala-nowrap { white-space: nowrap; }
 .hala-va-top { vertical-align: top; }
 .hala-va-middle { vertical-align: middle; }
-.hala-mute { color: #6B7280; }
-.hala-ink { color: #1F2430; }
-.hala-small { font-size: 10px; }
+.hala-mute { color: #3F4654; font-weight: 500; }
+.hala-ink { color: #0F1218; }
+.hala-small { font-size: 12.2px; }
 .hala-strong { font-weight: 700; }
 .hala-float-r { float: right; }
 .hala-pad-r { padding-right: 2mm; }
@@ -31,60 +31,60 @@
 /* header / footer */
 .hala-topbar { height: 3mm; background: #828CB6; margin-bottom: 3mm; position: relative; }
 .hala-topbar-red { position: absolute; right: 0; top: 0; height: 3mm; width: 30%; background: #DE837F; }
-.hala-logo { max-height: 16mm; max-width: 70mm; }
+.hala-logo { max-height: 18mm; max-width: 70mm; }
 .hala-division-logo { max-height: 8mm; }
-.hala-footer { border-top: 2px solid #DE837F; padding-top: 2mm; font-size: 9.5px; color: #6B7280; }
+.hala-footer { border-top: 2px solid #DE837F; padding-top: 2mm; font-size: 11.6px; color: #3F4654; }
 .hala-footer strong { color: #2F3F86; }
 
 /* title */
 .hala-title-block { margin-top: 2mm; }
-.hala-seller-name { font-weight: 700; font-size: 13px; }
-.hala-doc-title { font-size: 25px; font-weight: 700; color: #2F3F86; letter-spacing: 1px; line-height: 1; }
-.hala-doc-title-ar { font-size: 19px; font-weight: 600; color: #D9706B; margin-top: 1mm; }
-.hala-doc-number { font-size: 14px; font-weight: 700; margin-top: 2mm; }
+.hala-seller-name { font-weight: 700; font-size: 15.9px; }
+.hala-doc-title { font-size: 30.5px; font-weight: 700; color: #2F3F86; letter-spacing: 1px; line-height: 1; }
+.hala-doc-title-ar { font-size: 23.2px; font-weight: 600; color: #D9706B; margin-top: 1mm; }
+.hala-doc-number { font-size: 17.1px; font-weight: 700; margin-top: 2mm; }
 
 /* cards */
 .hala-cards { margin-top: 5mm; }
 .hala-card-cell { width: 50%; vertical-align: top; }
-.hala-card { border: 1px solid #E3E6EE; border-radius: 2mm; padding: 3mm 3.5mm; min-height: 30mm; }
-table.hala-card-head { border-bottom: 1px solid #E3E6EE; margin-bottom: 1.5mm; }
-.hala-card-head td { color: #2F3F86; font-weight: 700; font-size: 10px; letter-spacing: .6px; padding-bottom: 1mm; }
-.hala-party-name { font-weight: 700; font-size: 13px; }
-.hala-kv { margin-top: 1.5mm; font-size: 11px; width: 100%; }
+.hala-card { border: 1px solid #C9CEDA; border-radius: 2mm; padding: 3mm 3.5mm; min-height: 30mm; }
+table.hala-card-head { border-bottom: 1px solid #C9CEDA; margin-bottom: 1.5mm; }
+.hala-card-head td { color: #2F3F86; font-weight: 700; font-size: 12.2px; letter-spacing: .6px; padding-bottom: 1mm; }
+.hala-party-name { font-weight: 700; font-size: 15.9px; }
+.hala-kv { margin-top: 1.5mm; font-size: 13.4px; width: 100%; }
 .hala-kv td { padding: .3mm 2mm .3mm 0; }
-.hala-bank td:last-child { font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; font-weight: 600; }
+.hala-bank td:last-child { font-family: "DejaVu Sans Mono", monospace; font-size: 12.8px; font-weight: 600; }
 
 /* key facts */
-table.hala-meta { margin-top: 4mm; background: #F4F6FC; border: 1px solid #E1E6F4; }
+table.hala-meta { margin-top: 4mm; background: #F4F6FC; border: 1px solid #C9CEDA; }
 .hala-meta td { padding: 2.5mm 3mm; vertical-align: top; }
-.hala-lbl { font-size: 9px; color: #6B7280; text-transform: uppercase; letter-spacing: .4px; }
-.hala-val { font-weight: 700; font-size: 12px; margin-top: .6mm; }
+.hala-lbl { font-weight: 600; font-size: 11px; color: #3F4654; text-transform: uppercase; letter-spacing: .4px; }
+.hala-val { font-weight: 700; font-size: 14.6px; margin-top: .6mm; }
 
 /* lines */
 .hala-lines { width: 100%; border-collapse: collapse; margin-top: 5mm; }
 .hala-lines thead { display: table-header-group; }
 .hala-lines tr { page-break-inside: avoid; }
-.hala-lines th { background: #828CB6; color: #fff; font-weight: 600; font-size: 10px; padding: 1.8mm 1.6mm; text-align: right; vertical-align: bottom; }
+.hala-lines th { background: #828CB6; color: #fff; font-weight: 600; font-size: 12.2px; padding: 1.8mm 1.6mm; text-align: right; vertical-align: bottom; }
 .hala-lines th .hala-ar { font-weight: 400; color: #fff; }
-.hala-lines td { padding: 2mm 1.6mm; border-bottom: 1px solid #E3E6EE; text-align: right; vertical-align: top; }
+.hala-lines td { padding: 2mm 1.6mm; border-bottom: 1px solid #C9CEDA; text-align: right; vertical-align: top; }
 .hala-pname { font-weight: 700; }
-.hala-pdesc { color: #6B7280; font-size: 11px; white-space: pre-line; }
+.hala-pdesc { color: #3F4654; font-size: 13.4px; white-space: pre-line; }
 .hala-section td { background: #F4F6FC; font-weight: 700; text-align: left; }
-.hala-note td { font-style: italic; color: #6B7280; text-align: left; }
+.hala-note td { font-style: italic; color: #3F4654; text-align: left; }
 
 /* totals */
 .hala-bottom { margin-top: 4mm; }
-.hala-qr { border: 1px solid #E3E6EE; border-radius: 1.5mm; padding: 1mm; }
+.hala-qr { border: 1px solid #C9CEDA; border-radius: 1.5mm; padding: 1mm; }
 .hala-words { margin-top: 3mm; }
 .hala-totals { width: 100%; border-collapse: collapse; }
-.hala-totals td { padding: 1.6mm 2mm; border-bottom: 1px solid #E3E6EE; white-space: nowrap; }
-.hala-totals td.hala-ar { font-size: 10.5px; }
+.hala-totals td { padding: 1.6mm 2mm; border-bottom: 1px solid #C9CEDA; white-space: nowrap; }
+.hala-totals td.hala-ar { font-size: 12.8px; }
 .hala-amt { text-align: right; font-weight: 600; }
-.hala-grand td { background: #DE837F; color: #fff !important; font-weight: 800; font-size: 14px; border: none; }
-.hala-sar { margin-top: 2mm; font-size: 11px; }
-.hala-sar td { border-bottom: 1px dashed #E3E6EE; padding: 1mm 2mm; }
+.hala-grand td { background: #DE837F; color: #fff !important; font-weight: 800; font-size: 17.1px; border: none; }
+.hala-sar { margin-top: 2mm; font-size: 13.4px; }
+.hala-sar td { border-bottom: 1px dashed #C9CEDA; padding: 1mm 2mm; }
 
 /* terms / sign */
-.hala-terms p { margin: 0 0 1mm 0; font-size: 10.5px; }
+.hala-terms p { margin: 0 0 1mm 0; font-size: 12.8px; }
 .hala-sign { margin-top: 8mm; }
-.hala-sign-line { border-top: 1px solid #C7CBD6; padding-top: 1.2mm; font-size: 10px; color: #6B7280; }
+.hala-sign-line { border-top: 1px solid #9AA0AE; padding-top: 1.2mm; font-size: 12.2px; color: #3F4654; }

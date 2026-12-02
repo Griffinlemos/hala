@@ -143,15 +143,15 @@
                 <table class="table-borderless o_ignore_layout_styling hala-lines">
                     <thead>
                         <tr>
-                            <th class="hala-center" style="width:4%">#</th>
+                            <th class="hala-center" t-att-style="'width:3%' if desc_only else 'width:4%'">#</th>
                             <th class="hala-left">Description<div class="hala-ar">الوصف</div></th>
-                            <th style="width:8%">Qty<div class="hala-ar">الكمية</div></th>
-                            <th style="width:11%">Unit Price<div class="hala-ar">سعر الوحدة</div></th>
+                            <th t-att-style="'width:7%' if desc_only else 'width:8%'">Qty<div class="hala-ar">الكمية</div></th>
+                            <th t-att-style="'width:10%' if desc_only else 'width:11%'">Unit Price<div class="hala-ar">سعر الوحدة</div></th>
                             <th t-if="discount_total" style="width:7%">Disc.%<div class="hala-ar">الخصم</div></th>
-                            <th style="width:12%">Taxable Amt<div class="hala-ar">المبلغ الخاضع</div></th>
-                            <th style="width:7%">VAT %<div class="hala-ar">النسبة</div></th>
-                            <th style="width:10%">VAT<div class="hala-ar">الضريبة</div></th>
-                            <th style="width:13%">Total incl. VAT<div class="hala-ar">الإجمالي</div></th>
+                            <th t-att-style="'width:11%' if desc_only else 'width:12%'">Taxable Amt<div class="hala-ar">المبلغ الخاضع</div></th>
+                            <th t-att-style="'width:7%' if desc_only else 'width:7%'">VAT %<div class="hala-ar">النسبة</div></th>
+                            <th t-att-style="'width:8%' if desc_only else 'width:10%'">VAT<div class="hala-ar">الضريبة</div></th>
+                            <th t-att-style="'width:13%' if desc_only else 'width:13%'">Total incl. VAT<div class="hala-ar">الإجمالي</div></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -166,11 +166,23 @@
                             </tr>
                             <tr t-elif="line.display_type == 'product'">
                                 <t t-set="n" t-value="n + 1"/>
-                                <t t-set="desc" t-value="(line.name or '').split('\n')"/>
                                 <td class="hala-center hala-mute" t-out="n"/>
                                 <td class="hala-left">
-                                    <div class="hala-pname" t-out="desc[0]"/>
-                                    <div t-if="len(desc) &gt; 1" class="hala-pdesc" t-out="'\n'.join(desc[1:])"/>
+                                    <t t-if="desc_only">
+                                        <!-- "Description only" print: drop the product name when the
+                                             description starts with it; fall back to the product name. -->
+                                        <t t-set="desc" t-value="(line.name or '').strip()"/>
+                                        <t t-foreach="[line.product_id.display_name, line.product_id.name] if line.product_id else []" t-as="pn">
+                                            <t t-if="pn and desc.startswith(pn) and desc[len(pn):len(pn)+1] in ('', '\n', '\r')" t-set="desc" t-value="desc[len(pn):].strip()"/>
+                                        </t>
+                                        <t t-if="not desc" t-set="desc" t-value="line.product_id.name or ''"/>
+                                        <div class="hala-ldesc" t-out="desc"/>
+                                    </t>
+                                    <t t-else="">
+                                        <t t-set="desc" t-value="(line.name or '').split('\n')"/>
+                                        <div class="hala-pname" t-out="desc[0]"/>
+                                        <div t-if="len(desc) &gt; 1" class="hala-pdesc" t-out="'\n'.join(desc[1:])"/>
+                                    </t>
                                 </td>
                                 <td>
                                     <span t-out="line.quantity" t-options="{'widget': 'float', 'precision': 2}"/>
@@ -332,4 +344,28 @@
     </template>
     <!-- "Invoices with payments" (account.report_invoice_with_payments) calls
          account.report_invoice with print_with_payments=True, so it is covered too. -->
+
+    <!-- Second print option: same layout, lines show the description only (no product name). -->
+    <template id="report_invoice_desc_only">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lang" t-value="o.partner_id.lang"/>
+                <t t-set="desc_only" t-value="True"/>
+                <t t-call="hala_invoice_layout.report_invoice_hala" t-lang="lang"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_invoice_desc_only" model="ir.actions.report">
+        <field name="name">Invoice (description only)</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hala_invoice_layout.report_invoice_desc_only</field>
+        <field name="report_file">hala_invoice_layout.report_invoice_desc_only</field>
+        <field name="print_report_name">(object._get_report_base_filename())</field>
+        <field name="paperformat_id" ref="hala_invoice_layout.paperformat_hala_a4"/>
+        <field name="domain" eval="[('move_type', 'in', ('out_invoice', 'out_refund'))]"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
 </odoo>

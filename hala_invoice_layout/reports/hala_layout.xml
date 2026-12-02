@@ -14,10 +14,10 @@
 
         <div class="header hala-header">
             <div class="hala-topbar"><span class="hala-topbar-red"/></div>
-            <table class="hala-w100">
+            <table class="table-borderless o_ignore_layout_styling hala-w100">
                 <tr>
                     <td class="hala-va-middle">
-                        <img t-if="company.logo" t-att-src="image_data_uri(company.logo)" class="hala-logo" alt="Logo"/>
+                        <img src="/hala_invoice_layout/static/img/hala_logo.png" class="hala-logo" alt="Hala"/>
                     </td>
                     <td class="hala-va-middle hala-right">
                         <img src="/hala_invoice_layout/static/img/division_logo.png" class="hala-division-logo" alt="Division"/>
@@ -34,7 +34,7 @@
         </div>
 
         <div class="footer hala-footer">
-            <table class="hala-w100">
+            <table class="table-borderless o_ignore_layout_styling hala-w100">
                 <tr>
                     <td>
                         <strong t-out="company.name"/>

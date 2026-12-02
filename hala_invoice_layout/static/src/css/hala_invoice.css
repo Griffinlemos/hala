@@ -3,6 +3,14 @@
     font-family: "Lato", "Noto Sans", "Noto Sans Arabic", "DejaVu Sans", sans-serif;
     color: #1F2430; font-size: 12px; line-height: 1.35;
 }
+/* Reset: Bootstrap 5 table borders show up in wkhtmltopdf PDFs, so clear them first.
+   The specific borders below are re-applied with later, equally specific rules. */
+.hala-invoice table, .hala-invoice tbody, .hala-invoice thead, .hala-invoice tr, .hala-invoice td, .hala-invoice th,
+.hala-header table, .hala-header tbody, .hala-header tr, .hala-header td,
+.hala-footer table, .hala-footer tbody, .hala-footer tr, .hala-footer td {
+    border: 0 none; box-shadow: none; background-color: transparent;
+}
+
 .hala-ar { font-family: "Noto Sans Arabic", "Noto Naskh Arabic", "DejaVu Sans", sans-serif; }
 .hala-rtl { direction: rtl; text-align: right; }
 .hala-w100 { width: 100%; border-collapse: collapse; }
@@ -39,7 +47,7 @@
 .hala-cards { margin-top: 5mm; }
 .hala-card-cell { width: 50%; vertical-align: top; }
 .hala-card { border: 1px solid #E3E6EE; border-radius: 2mm; padding: 3mm 3.5mm; min-height: 30mm; }
-.hala-card-head { border-bottom: 1px solid #E3E6EE; margin-bottom: 1.5mm; }
+table.hala-card-head { border-bottom: 1px solid #E3E6EE; margin-bottom: 1.5mm; }
 .hala-card-head td { color: #2F3F86; font-weight: 700; font-size: 10px; letter-spacing: .6px; padding-bottom: 1mm; }
 .hala-party-name { font-weight: 700; font-size: 13px; }
 .hala-kv { margin-top: 1.5mm; font-size: 11px; width: 100%; }
@@ -47,7 +55,7 @@
 .hala-bank td:last-child { font-family: "DejaVu Sans Mono", monospace; font-size: 10.5px; font-weight: 600; }
 
 /* key facts */
-.hala-meta { margin-top: 4mm; background: #F4F6FC; border: 1px solid #E1E6F4; }
+table.hala-meta { margin-top: 4mm; background: #F4F6FC; border: 1px solid #E1E6F4; }
 .hala-meta td { padding: 2.5mm 3mm; vertical-align: top; }
 .hala-lbl { font-size: 9px; color: #6B7280; text-transform: uppercase; letter-spacing: .4px; }
 .hala-val { font-weight: 700; font-size: 12px; margin-top: .6mm; }

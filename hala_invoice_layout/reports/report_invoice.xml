@@ -26,7 +26,7 @@
             <div class="page hala-invoice">
 
                 <!-- ===== Title block ===== -->
-                <table class="hala-w100 hala-title-block">
+                <table class="table-borderless o_ignore_layout_styling hala-w100 hala-title-block">
                     <tr>
                         <td class="hala-va-top">
                             <div class="hala-seller-name" t-out="company.name"/>
@@ -60,17 +60,17 @@
                 </table>
 
                 <!-- ===== Buyer / Seller cards ===== -->
-                <table class="hala-w100 hala-cards">
+                <table class="table-borderless o_ignore_layout_styling hala-w100 hala-cards">
                     <tr>
                         <td class="hala-card-cell hala-pad-r">
                             <div class="hala-card">
-                                <table class="hala-w100 hala-card-head"><tr>
+                                <table class="table-borderless o_ignore_layout_styling hala-w100 hala-card-head"><tr>
                                     <td>BILL TO</td><td class="hala-right hala-ar">العميل</td>
                                 </tr></table>
                                 <div class="hala-party-name" t-out="commercial.name"/>
                                 <div t-if="has_ar_name and commercial.x_name_ar" class="hala-ar" t-out="commercial.x_name_ar"/>
                                 <div t-out="partner" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
-                                <table class="hala-kv">
+                                <table class="table-borderless o_ignore_layout_styling hala-kv">
                                     <tr t-if="commercial.vat">
                                         <td class="hala-mute">VAT No.</td><td><strong t-out="commercial.vat"/></td><td class="hala-ar hala-mute hala-right">الرقم الضريبي</td>
                                     </tr>
@@ -85,13 +85,13 @@
                         </td>
                         <td class="hala-card-cell hala-pad-l">
                             <div class="hala-card">
-                                <table class="hala-w100 hala-card-head"><tr>
+                                <table class="table-borderless o_ignore_layout_styling hala-w100 hala-card-head"><tr>
                                     <td>SELLER</td><td class="hala-right hala-ar">البائع</td>
                                 </tr></table>
                                 <div class="hala-party-name" t-out="company.name"/>
                                 <div t-if="has_ar_name and company.partner_id.x_name_ar" class="hala-ar" t-out="company.partner_id.x_name_ar"/>
                                 <div t-out="company.partner_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
-                                <table class="hala-kv">
+                                <table class="table-borderless o_ignore_layout_styling hala-kv">
                                     <tr t-if="company.vat">
                                         <td class="hala-mute">VAT No.</td><td><strong t-out="company.vat"/></td><td class="hala-ar hala-mute hala-right">الرقم الضريبي</td>
                                     </tr>
@@ -105,7 +105,7 @@
                 </table>
 
                 <!-- ===== Key facts strip ===== -->
-                <table class="hala-w100 hala-meta">
+                <table class="table-borderless o_ignore_layout_styling hala-w100 hala-meta">
                     <tr>
                         <td>
                             <div class="hala-lbl">Invoice Date</div><div class="hala-lbl hala-ar">تاريخ الفاتورة</div>
@@ -140,7 +140,7 @@
                 </table>
 
                 <!-- ===== Lines ===== -->
-                <table class="hala-lines">
+                <table class="table-borderless o_ignore_layout_styling hala-lines">
                     <thead>
                         <tr>
                             <th class="hala-center" style="width:4%">#</th>
@@ -188,10 +188,10 @@
                 </table>
 
                 <!-- ===== QR + words | Totals ===== -->
-                <table class="hala-w100 hala-bottom" style="page-break-inside: avoid;">
+                <table class="table-borderless o_ignore_layout_styling hala-w100 hala-bottom" style="page-break-inside: avoid;">
                     <tr>
                         <td class="hala-va-top" style="width:52%; padding-right: 6mm;">
-                            <table t-if="'l10n_sa_qr_code_str' in o._fields and o.l10n_sa_qr_code_str">
+                            <table class="table-borderless o_ignore_layout_styling" t-if="'l10n_sa_qr_code_str' in o._fields and o.l10n_sa_qr_code_str">
                                 <tr>
                                     <td class="hala-va-top">
                                         <div class="hala-qr">
@@ -214,7 +214,7 @@
                             </div>
                         </td>
                         <td class="hala-va-top">
-                            <table class="hala-totals">
+                            <table class="table-borderless o_ignore_layout_styling hala-totals">
                                 <tr>
                                     <td>Total excl. VAT</td><td class="hala-ar hala-center hala-mute">الإجمالي غير شامل الضريبة</td>
                                     <td class="hala-amt" t-out="o.amount_untaxed + discount_total" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
@@ -243,7 +243,7 @@
                                 </tr>
                             </table>
                             <!-- ZATCA: VAT must also be shown in SAR when invoicing in another currency -->
-                            <table t-if="cur != ccur" class="hala-totals hala-sar">
+                            <table t-if="cur != ccur" class="table-borderless o_ignore_layout_styling hala-totals hala-sar">
                                 <tr><td colspan="3" class="hala-lbl">Equivalent in <span t-out="ccur.name"/> / المعادل بالريال</td></tr>
                                 <tr>
                                     <td>Taxable amount</td><td/>
@@ -269,14 +269,14 @@
                 </div>
 
                 <!-- ===== Bank | Terms ===== -->
-                <table class="hala-w100 hala-cards" style="page-break-inside: avoid;">
+                <table class="table-borderless o_ignore_layout_styling hala-w100 hala-cards" style="page-break-inside: avoid;">
                     <tr>
                         <td class="hala-card-cell hala-pad-r">
                             <div class="hala-card" t-if="bank">
-                                <table class="hala-w100 hala-card-head"><tr>
+                                <table class="table-borderless o_ignore_layout_styling hala-w100 hala-card-head"><tr>
                                     <td>BANK DETAILS</td><td class="hala-right hala-ar">بيانات البنك</td>
                                 </tr></table>
-                                <table class="hala-kv hala-bank">
+                                <table class="table-borderless o_ignore_layout_styling hala-kv hala-bank">
                                     <tr><td class="hala-mute">Beneficiary</td><td t-out="bank.acc_holder_name or company.name"/></tr>
                                     <tr t-if="bank.bank_id"><td class="hala-mute">Bank</td><td t-out="bank.bank_id.name"/></tr>
                                     <tr><td class="hala-mute">Account / IBAN</td><td t-out="bank.acc_number"/></tr>
@@ -287,7 +287,7 @@
                         </td>
                         <td class="hala-card-cell hala-pad-l">
                             <div class="hala-card hala-terms" t-if="not is_html_empty(o.narration)">
-                                <table class="hala-w100 hala-card-head"><tr>
+                                <table class="table-borderless o_ignore_layout_styling hala-w100 hala-card-head"><tr>
                                     <td>TERMS &amp; NOTES</td><td class="hala-right hala-ar">الشروط والملاحظات</td>
                                 </tr></table>
                                 <div t-field="o.narration"/>
@@ -297,7 +297,7 @@
                 </table>
 
                 <!-- ===== Signatures ===== -->
-                <table class="hala-w100 hala-sign" style="page-break-inside: avoid;">
+                <table class="table-borderless o_ignore_layout_styling hala-w100 hala-sign" style="page-break-inside: avoid;">
                     <tr>
                         <td class="hala-pad-r"><div class="hala-sign-line"><span>Prepared by</span><span class="hala-ar hala-float-r">أعد بواسطة</span></div></td>
                         <td class="hala-pad-l"><div class="hala-sign-line"><span>Received by (name, signature, date)</span><span class="hala-ar hala-float-r">استلم بواسطة</span></div></td>

@@ -277,10 +277,12 @@
                                     <td>BANK DETAILS</td><td class="hala-right hala-ar">بيانات البنك</td>
                                 </tr></table>
                                 <table class="table-borderless o_ignore_layout_styling hala-kv hala-bank">
-                                    <tr><td class="hala-mute">Beneficiary</td><td t-out="bank.acc_holder_name or company.name"/></tr>
-                                    <tr t-if="bank.bank_id"><td class="hala-mute">Bank</td><td t-out="bank.bank_id.name"/></tr>
-                                    <tr><td class="hala-mute">Account / IBAN</td><td t-out="bank.acc_number"/></tr>
-                                    <tr t-if="bank.bank_id.bic"><td class="hala-mute">SWIFT</td><td t-out="bank.bank_id.bic"/></tr>
+                                    <t t-set="bank_iban" t-value="('x_iban' in bank._fields and bank.x_iban) or (bank.acc_type == 'iban' and bank.acc_number) or False"/>
+                                    <tr><td class="hala-mute">Beneficiary Name</td><td t-out="bank.acc_holder_name or company.name"/></tr>
+                                    <tr t-if="bank.bank_id"><td class="hala-mute">Beneficiary Bank</td><td t-out="bank.bank_id.name"/></tr>
+                                    <tr t-if="bank.acc_type != 'iban' or ('x_iban' in bank._fields and bank.x_iban)"><td class="hala-mute">Account No (<t t-out="(bank.currency_id or company.currency_id).name"/>)</td><td t-out="bank.acc_number"/></tr>
+                                    <tr t-if="bank_iban"><td class="hala-mute">IBAN</td><td t-out="bank_iban"/></tr>
+                                    <tr t-if="bank.bank_id.bic"><td class="hala-mute">Swift</td><td t-out="bank.bank_id.bic"/></tr>
                                     <tr><td class="hala-mute">Reference</td><td t-out="o.payment_reference or o.name"/></tr>
                                 </table>
                             </div>

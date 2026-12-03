@@ -32,4 +32,13 @@
         <field name="ttype">char</field>
         <field name="state">manual</field>
     </record>
+    <!-- Legal (VAT-registered) name printed as Seller, in the footer and as default beneficiary.
+         The trade name (company name, e.g. Cooltecnika Engineering) stays at the top. -->
+    <record id="field_res_company_x_legal_name" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_legal_name</field>
+        <field name="field_description">Legal Name (Seller on invoice)</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+    </record>
 </odoo>

@@ -25,6 +25,21 @@
             </xpath>
         </field>
     </record>
+    <record id="view_company_form_hala_legal_name" model="ir.ui.view">
+        <field name="name">res.company.form.hala.legal.name</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_info']" position="after">
+                <page string="Invoice" name="hala_invoice">
+                    <group>
+                        <field name="x_legal_name" placeholder="e.g. Hala Material Handling Company"/>
+                    </group>
+                    <div class="text-muted">Printed as the Seller, in the footer and as the default bank beneficiary on invoices. The company name above stays at the top of the invoice. Leave empty to use the company name everywhere.</div>
+                </page>
+            </xpath>
+        </field>
+    </record>
     <record id="view_move_form_hala_signature" model="ir.ui.view">
         <field name="name">account.move.form.hala.signature</field>
         <field name="model">account.move</field>

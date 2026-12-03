@@ -8,6 +8,7 @@
         <t t-call="hala_invoice_layout.hala_layout">
             <t t-set="o" t-value="o.with_context(lang=lang)"/>
             <t t-set="company" t-value="o.company_id"/>
+            <t t-set="legal_name" t-value="('x_legal_name' in company._fields and company.x_legal_name) or company.name"/>
             <t t-set="cur" t-value="o.currency_id"/>
             <t t-set="ccur" t-value="o.company_currency_id"/>
             <t t-set="digits" t-value="cur.decimal_places"/>
@@ -88,7 +89,7 @@
                                 <table class="table-borderless o_ignore_layout_styling hala-w100 hala-card-head"><tr>
                                     <td>SELLER</td><td class="hala-right hala-ar">البائع</td>
                                 </tr></table>
-                                <div class="hala-party-name" t-out="company.name"/>
+                                <div class="hala-party-name" t-out="legal_name"/>
                                 <div t-if="has_ar_name and company.partner_id.x_name_ar" class="hala-ar" t-out="company.partner_id.x_name_ar"/>
                                 <div t-out="company.partner_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
                                 <table class="table-borderless o_ignore_layout_styling hala-kv">
@@ -290,7 +291,7 @@
                                 </tr></table>
                                 <table class="table-borderless o_ignore_layout_styling hala-kv hala-bank">
                                     <t t-set="bank_iban" t-value="('x_iban' in bank._fields and bank.x_iban) or (bank.acc_type == 'iban' and bank.acc_number) or False"/>
-                                    <tr><td class="hala-mute">Beneficiary Name</td><td t-out="bank.acc_holder_name or company.name"/></tr>
+                                    <tr><td class="hala-mute">Beneficiary Name</td><td t-out="legal_name if (not bank.acc_holder_name or bank.acc_holder_name == company.name) else bank.acc_holder_name"/></tr>
                                     <tr t-if="bank.bank_id"><td class="hala-mute">Beneficiary Bank</td><td t-out="bank.bank_id.name"/></tr>
                                     <tr t-if="bank.acc_type != 'iban' or ('x_iban' in bank._fields and bank.x_iban)"><td class="hala-mute">Account No (<t t-out="(bank.currency_id or company.currency_id).name"/>)</td><td t-out="bank.acc_number"/></tr>
                                     <tr t-if="bank_iban"><td class="hala-mute">IBAN</td><td t-out="bank_iban"/></tr>

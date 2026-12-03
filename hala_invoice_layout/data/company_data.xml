@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Fill the legal name on the main company only while it is still empty,
+         so a value changed later in Settings > Companies > Invoice tab is kept. -->
+    <function model="res.company" name="write">
+        <value model="res.company" search="[('id', '=', ref('base.main_company')), ('x_legal_name', '=', False)]"/>
+        <value eval="{'x_legal_name': 'Hala Material Handling Company'}"/>
+    </function>
+</odoo>

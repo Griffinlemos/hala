@@ -37,7 +37,7 @@
             <table class="table-borderless o_ignore_layout_styling hala-w100">
                 <tr>
                     <td>
-                        <strong t-out="company.name"/>
+                        <strong t-out="('x_legal_name' in company._fields and company.x_legal_name) or company.name"/>
                         <t t-if="company.company_registry"> · CR <span t-out="company.company_registry"/></t>
                         <t t-if="company.vat"> · VAT <span t-out="company.vat"/></t>
                         <t t-if="company.city"> · <span t-out="company.city"/>, <span t-out="company.country_id.name"/></t>

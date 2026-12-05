@@ -42,9 +42,8 @@
                         <t t-if="(company.vat or company.root_id.vat)"> · VAT <span t-out="(company.vat or company.root_id.vat)"/></t>
                         <t t-if="company.city"> · <span t-out="company.city"/>, <span t-out="company.country_id.name"/></t>
                         <t t-if="company.email"> · <span t-out="company.email"/></t>
-                        <t t-if="company.phone"> · <span t-out="company.phone"/></t>
                     </td>
-                    <td class="hala-right hala-nowrap">
+                    <td class="hala-right hala-nowrap" style="width:22mm; padding-left:3mm;">
                         Page <span class="page"/> of <span class="topage"/>
                     </td>
                 </tr>

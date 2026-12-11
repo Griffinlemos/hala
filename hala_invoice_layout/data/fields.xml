@@ -41,4 +41,19 @@
         <field name="ttype">char</field>
         <field name="state">manual</field>
     </record>
+    <!-- Company signature: uploaded once (Settings > Companies > Invoice tab), printed on every invoice. -->
+    <record id="field_res_company_x_invoice_signature" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_invoice_signature</field>
+        <field name="field_description">Invoice Signature</field>
+        <field name="ttype">binary</field>
+        <field name="state">manual</field>
+    </record>
+    <record id="field_res_company_x_invoice_signatory" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_invoice_signatory</field>
+        <field name="field_description">Signed by (name / title)</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+    </record>
 </odoo>

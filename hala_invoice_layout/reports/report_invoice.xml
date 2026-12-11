@@ -319,8 +319,8 @@
                 <table class="table-borderless o_ignore_layout_styling hala-w100 hala-sign" style="page-break-inside: avoid;">
                     <tr>
                         <td class="hala-pad-r hala-va-bottom">
-                            <t t-set="sig" t-value="'x_invoice_signature' in o._fields and o.x_invoice_signature"/>
-                            <t t-set="signer" t-value="'x_invoice_signatory' in o._fields and o.x_invoice_signatory"/>
+                            <t t-set="sig" t-value="'x_invoice_signature' in company._fields and (company.x_invoice_signature or company.root_id.x_invoice_signature)"/>
+                            <t t-set="signer" t-value="'x_invoice_signatory' in company._fields and (company.x_invoice_signatory or company.root_id.x_invoice_signatory)"/>
                             <div class="hala-sign-space">
                                 <img t-if="sig" t-att-src="image_data_uri(sig)" class="hala-sign-img" alt="Signature"/>
                                 <div t-if="signer" class="hala-small hala-strong" t-out="signer"/>

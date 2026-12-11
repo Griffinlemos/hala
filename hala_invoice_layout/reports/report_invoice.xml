@@ -15,6 +15,8 @@
             <t t-set="partner" t-value="o.partner_id"/>
             <t t-set="commercial" t-value="o.partner_id.commercial_partner_id"/>
             <t t-set="is_refund" t-value="o.move_type == 'out_refund'"/>
+            <!-- Draft customer invoices print as a proforma invoice. -->
+            <t t-set="is_proforma" t-value="o.state == 'draft' and not is_refund"/>
             <!-- Same rule as ZATCA e-invoicing in Odoo: individuals (B2C) get a Simplified Tax Invoice,
                  companies (B2B, local or foreign) get a Tax Invoice. -->
             <t t-set="is_simplified" t-value="commercial.company_type == 'person'"/>
@@ -39,16 +41,18 @@
                         <td class="hala-va-top hala-right">
                             <div class="hala-doc-title">
                                 <t t-if="is_refund">TAX CREDIT NOTE</t>
+                                <t t-elif="is_proforma">PROFORMA INVOICE</t>
                                 <t t-elif="is_simplified">SIMPLIFIED TAX INVOICE</t>
                                 <t t-else="">TAX INVOICE</t>
                             </div>
                             <div class="hala-doc-title-ar hala-ar">
                                 <t t-if="is_refund">إشعار دائن ضريبي</t>
+                                <t t-elif="is_proforma">فاتورة مبدئية</t>
                                 <t t-elif="is_simplified">فاتورة ضريبية مبسطة</t>
                                 <t t-else="">فاتورة ضريبية</t>
                             </div>
                             <div class="hala-doc-number">
-                                <t t-if="o.state == 'draft'">DRAFT </t>
+                                <t t-if="o.state == 'draft' and not is_proforma">DRAFT </t>
                                 <t t-if="o.state == 'cancel'">CANCELLED </t>
                                 <span t-out="o.name if o.name != '/' else ''"/>
                             </div>

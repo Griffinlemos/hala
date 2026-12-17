@@ -12,17 +12,15 @@
             <t t-set="company" t-value="o.company_id if o and 'company_id' in o else res_company"/>
         </t>
 
-        <t t-set="is_uae" t-value="(company.country_id.code or company.root_id.country_id.code) == 'AE'"/>
         <div class="header hala-header">
             <div class="hala-topbar"><span class="hala-topbar-red"/></div>
             <table class="table-borderless o_ignore_layout_styling hala-w100">
                 <tr>
                     <td class="hala-va-middle">
-                        <img t-if="is_uae" src="/hala_invoice_layout/static/img/halapack_logo.png" class="hala-logo" alt="Hala Pack"/>
-                        <img t-else="" src="/hala_invoice_layout/static/img/hala_logo.png" class="hala-logo" alt="Hala"/>
+                        <img src="/hala_invoice_layout/static/img/hala_logo.png" class="hala-logo" alt="Hala"/>
                     </td>
                     <td class="hala-va-middle hala-right">
-                        <img t-if="not is_uae" src="/hala_invoice_layout/static/img/division_logo.png" class="hala-division-logo" alt="Division"/>
+                        <img src="/hala_invoice_layout/static/img/division_logo.png" class="hala-division-logo" alt="Division"/>
                     </td>
                 </tr>
             </table>
@@ -40,8 +38,8 @@
                 <tr>
                     <td>
                         <strong t-out="('x_legal_name' in company._fields and company.x_legal_name) or ('x_legal_name' in company._fields and company.root_id.x_legal_name) or (company.parent_id and company.root_id.name) or company.name"/>
-                        <t t-if="(company.company_registry or company.root_id.company_registry)"> · <t t-out="'Licence' if is_uae else 'CR'"/> <span t-out="(company.company_registry or company.root_id.company_registry)"/></t>
-                        <t t-if="(company.vat or company.root_id.vat)"> · <t t-out="'TRN' if is_uae else 'VAT'"/> <span t-out="(company.vat or company.root_id.vat)"/></t>
+                        <t t-if="(company.company_registry or company.root_id.company_registry)"> · CR <span t-out="(company.company_registry or company.root_id.company_registry)"/></t>
+                        <t t-if="(company.vat or company.root_id.vat)"> · VAT <span t-out="(company.vat or company.root_id.vat)"/></t>
                         <t t-if="company.city"> · <span t-out="company.city"/>, <span t-out="company.country_id.name"/></t>
                         <t t-if="company.email"> · <span t-out="company.email"/></t>
                     </td>

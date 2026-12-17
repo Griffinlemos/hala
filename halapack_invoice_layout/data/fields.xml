@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Company settings for the Hala Pack (UAE) invoice: Settings > Companies > "Invoice (UAE)" tab. -->
+    <record id="field_res_company_x_hp_use_layout" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_hp_use_layout</field>
+        <field name="field_description">Use Hala Pack (UAE) invoice layout</field>
+        <field name="ttype">boolean</field>
+        <field name="state">manual</field>
+    </record>
+    <record id="field_res_company_x_hp_layout_init" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_hp_layout_init</field>
+        <field name="field_description">Hala Pack layout initialised</field>
+        <field name="ttype">boolean</field>
+        <field name="state">manual</field>
+    </record>
+    <record id="field_res_company_x_hp_legal_name" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_hp_legal_name</field>
+        <field name="field_description">Legal Name (Seller on UAE invoice)</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+    </record>
+    <record id="field_res_company_x_hp_signature" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_hp_signature</field>
+        <field name="field_description">UAE Invoice Signature</field>
+        <field name="ttype">binary</field>
+        <field name="state">manual</field>
+    </record>
+    <record id="field_res_company_x_hp_signatory" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_hp_signatory</field>
+        <field name="field_description">UAE Signed by (name / title)</field>
+        <field name="ttype">char</field>
+        <field name="state">manual</field>
+    </record>
+</odoo>

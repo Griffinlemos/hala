@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_company_form_halapack" model="ir.ui.view">
+        <field name="name">res.company.form.halapack.invoice</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='general_info']" position="after">
+                <page string="Invoice (UAE)" name="halapack_invoice">
+                    <group>
+                        <field name="x_hp_use_layout"/>
+                        <field name="x_hp_legal_name" placeholder="e.g. HALA PACK GOODS WHOLESALERS CO. L.L.C"/>
+                        <field name="x_hp_signature" widget="image" options="{'size': [240, 90]}"/>
+                        <field name="x_hp_signatory" placeholder="e.g. Ahmed Ali, Accounts Manager"/>
+                    </group>
+                    <div class="text-muted">Use Hala Pack (UAE) invoice layout: tick to print this company's customer invoices in the Hala Pack format. Untick for the standard Odoo invoice.</div>
+                    <div class="text-muted">Legal Name: printed as the Seller and in the footer. Leave empty to use the company name.</div>
+                    <div class="text-muted">Signature: upload a PNG (signature or signature + stamp) on a white or transparent background. It prints above "Prepared by" on every invoice.</div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

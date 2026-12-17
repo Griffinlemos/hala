@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Page frame used by the Hala invoice: a slim header and footer that repeat
+        on every page. Replaces web.external_layout for invoices only, so the
+        company "Document Layout" settings (and the old image footer) no longer
+        apply to invoices. Quotations keep the standard layout.
+    -->
+    <template id="halapack_layout">
+        <t t-if="not o" t-set="o" t-value="doc"/>
+        <t t-if="not company">
+            <t t-set="company" t-value="o.company_id if o and 'company_id' in o else res_company"/>
+        </t>
+
+        <t t-set="is_uae" t-value="True"/>
+        <div class="header hp-header">
+            <div class="hp-topbar"><span class="hp-topbar-red"/></div>
+            <table class="table-borderless o_ignore_layout_styling hp-w100">
+                <tr>
+                    <td class="hp-va-middle">
+                        <img src="/halapack_invoice_layout/static/img/halapack_logo.png" class="hp-logo" alt="Hala Pack"/>
+                    </td>
+                    <td class="hp-va-middle hp-right">
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <div class="article o_report_layout_standard hp-article"
+             t-att-data-oe-model="o and o._name"
+             t-att-data-oe-id="o and o.id"
+             t-att-data-oe-lang="o and o.env.context.get('lang')">
+            <t t-out="0"/>
+        </div>
+
+        <div class="footer hp-footer">
+            <table class="table-borderless o_ignore_layout_styling hp-w100">
+                <tr>
+                    <td>
+                        <strong t-out="('x_hp_legal_name' in company._fields and company.x_hp_legal_name) or ('x_hp_legal_name' in company._fields and company.root_id.x_hp_legal_name) or (company.parent_id and company.root_id.name) or company.name"/>
+                        <t t-if="(company.company_registry or company.root_id.company_registry)"> · <t t-out="'Licence' if is_uae else 'CR'"/> <span t-out="(company.company_registry or company.root_id.company_registry)"/></t>
+                        <t t-if="(company.vat or company.root_id.vat)"> · <t t-out="'TRN' if is_uae else 'VAT'"/> <span t-out="(company.vat or company.root_id.vat)"/></t>
+                        <t t-if="company.city"> · <span t-out="company.city"/>, <span t-out="company.country_id.name"/></t>
+                        <t t-if="company.email"> · <span t-out="company.email"/></t>
+                    </td>
+                    <td class="hp-right hp-nowrap" style="width:22mm; padding-left:3mm;">
+                        Page <span class="page"/> of <span class="topage"/>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </template>
+</odoo>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Turn the Hala Pack layout on once for UAE companies (country United Arab Emirates).
+         Runs only for companies not yet initialised, so switching it off later is kept. -->
+    <function model="res.company" name="write">
+        <value model="res.company" search="[('x_hp_layout_init', '=', False), ('partner_id.country_id.code', '=', 'AE')]"/>
+        <value eval="{'x_hp_use_layout': True, 'x_hp_layout_init': True, 'paperformat_id': ref('halapack_invoice_layout.paperformat_halapack_a4')}"/>
+    </function>
+</odoo>

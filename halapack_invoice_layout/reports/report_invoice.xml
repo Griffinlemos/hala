@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================================================================
+         Hala bilingual tax invoice / credit note document
+         ================================================================ -->
+    <template id="report_invoice_halapack">
+        <t t-call="halapack_invoice_layout.halapack_layout">
+            <t t-set="o" t-value="o.with_context(lang=lang)"/>
+            <t t-set="company" t-value="o.company_id"/>
+            <t t-set="legal_name" t-value="('x_hp_legal_name' in company._fields and company.x_hp_legal_name) or ('x_hp_legal_name' in company._fields and company.root_id.x_hp_legal_name) or (company.parent_id and company.root_id.name) or company.name"/>
+            <t t-set="cur" t-value="o.currency_id"/>
+            <t t-set="ccur" t-value="o.company_currency_id"/>
+            <t t-set="digits" t-value="cur.decimal_places"/>
+            <t t-set="partner" t-value="o.partner_id"/>
+            <t t-set="commercial" t-value="o.partner_id.commercial_partner_id"/>
+            <t t-set="is_refund" t-value="o.move_type == 'out_refund'"/>
+            <!-- Draft customer invoices print as a proforma invoice. -->
+            <t t-set="is_proforma" t-value="o.state == 'draft' and not is_refund"/>
+            <!-- Same rule as ZATCA e-invoicing in Odoo: individuals (B2C) get a Simplified Tax Invoice,
+                 companies (B2B, local or foreign) get a Tax Invoice. -->
+            <t t-set="is_simplified" t-value="commercial.company_type == 'person'"/>
+            <t t-set="product_lines" t-value="o.invoice_line_ids.filtered(lambda l: l.display_type == 'product')"/>
+            <t t-set="discount_total" t-value="sum(l.price_unit * l.quantity * l.discount / 100.0 for l in product_lines)"/>
+            <t t-set="supply_date" t-value="('delivery_date' in o._fields and o.delivery_date) or ('l10n_sa_delivery_date' in o._fields and o.l10n_sa_delivery_date) or o.invoice_date"/>
+            <t t-set="bank" t-value="o.partner_bank_id or company.partner_id.bank_ids[:1]"/>
+            <t t-set="has_ar_name" t-value="'x_name_ar' in partner._fields"/>
+            <!-- UAE companies: TRN / trade licence labels, AED equivalents, no ZATCA QR. -->
+            <t t-set="is_uae" t-value="True"/>
+            <t t-set="tax_lbl" t-value="'TRN' if is_uae else 'VAT No.'"/>
+            <t t-set="tax_lbl_ar" t-value="'رقم التسجيل الضريبي' if is_uae else 'الرقم الضريبي'"/>
+            <t t-set="reg_lbl" t-value="'Trade Licence' if is_uae else 'CR No.'"/>
+            <t t-set="reg_lbl_ar" t-value="'الرخصة التجارية' if is_uae else 'السجل التجاري'"/>
+
+            <div class="page hp-invoice">
+
+                <!-- ===== Title block ===== -->
+                <table class="table-borderless o_ignore_layout_styling hp-w100 hp-title-block">
+                    <tr>
+                        <td class="hp-va-top">
+                            <div class="hp-seller-name" t-out="company.name"/>
+                            <div t-if="has_ar_name and company.partner_id.x_name_ar" class="hp-ar hp-mute" t-out="company.partner_id.x_name_ar"/>
+                            <div class="hp-mute">
+                                <span t-out="', '.join(x for x in [company.street, company.street2, company.city, company.zip, company.country_id.name] if x)"/>
+                            </div>
+                        </td>
+                        <td class="hp-va-top hp-right">
+                            <div class="hp-doc-title">
+                                <t t-if="is_refund">TAX CREDIT NOTE</t>
+                                <t t-elif="is_proforma">PROFORMA INVOICE</t>
+                                <t t-elif="is_simplified">SIMPLIFIED TAX INVOICE</t>
+                                <t t-else="">TAX INVOICE</t>
+                            </div>
+                            <div class="hp-doc-title-ar hp-ar">
+                                <t t-if="is_refund">إشعار دائن ضريبي</t>
+                                <t t-elif="is_proforma">فاتورة مبدئية</t>
+                                <t t-elif="is_simplified">فاتورة ضريبية مبسطة</t>
+                                <t t-else="">فاتورة ضريبية</t>
+                            </div>
+                            <div class="hp-doc-number">
+                                <t t-if="o.state == 'draft' and not is_proforma">DRAFT </t>
+                                <t t-if="o.state == 'cancel'">CANCELLED </t>
+                                <span t-out="o.name if o.name != '/' else ''"/>
+                            </div>
+                            <div class="hp-mute hp-small hp-nowrap">
+                                <t t-out="tax_lbl"/> <strong t-out="(company.vat or company.root_id.vat)"/>
+                                <t t-if="(company.company_registry or company.root_id.company_registry)"> · <t t-out="reg_lbl"/> <strong t-out="(company.company_registry or company.root_id.company_registry)"/></t>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ===== Buyer / Seller cards ===== -->
+                <table class="table-borderless o_ignore_layout_styling hp-w100 hp-cards">
+                    <tr>
+                        <td class="hp-card-cell hp-pad-r">
+                            <div class="hp-card">
+                                <table class="table-borderless o_ignore_layout_styling hp-w100 hp-card-head"><tr>
+                                    <td>BILL TO</td><td class="hp-right hp-ar">العميل</td>
+                                </tr></table>
+                                <div class="hp-party-name" t-out="commercial.name"/>
+                                <div t-if="has_ar_name and commercial.x_name_ar" class="hp-ar" t-out="commercial.x_name_ar"/>
+                                <div t-out="partner" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
+                                <table class="table-borderless o_ignore_layout_styling hp-kv">
+                                    <tr t-if="commercial.vat">
+                                        <td class="hp-mute" t-out="tax_lbl"/><td><strong t-out="commercial.vat"/></td><td class="hp-ar hp-mute hp-right" t-out="tax_lbl_ar"/>
+                                    </tr>
+                                    <tr t-if="'l10n_sa_additional_identification_number' in commercial._fields and commercial.l10n_sa_additional_identification_number">
+                                        <td class="hp-mute">ID No.</td><td><strong t-out="commercial.l10n_sa_additional_identification_number"/></td><td class="hp-ar hp-mute hp-right">رقم الهوية / السجل</td>
+                                    </tr>
+                                    <tr t-elif="commercial.company_registry if 'company_registry' in commercial._fields else False">
+                                        <td class="hp-mute" t-out="reg_lbl"/><td><strong t-out="commercial.company_registry"/></td><td class="hp-ar hp-mute hp-right" t-out="reg_lbl_ar"/>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                        <td class="hp-card-cell hp-pad-l">
+                            <div class="hp-card">
+                                <table class="table-borderless o_ignore_layout_styling hp-w100 hp-card-head"><tr>
+                                    <td>SELLER</td><td class="hp-right hp-ar">البائع</td>
+                                </tr></table>
+                                <div class="hp-party-name" t-out="legal_name"/>
+                                <div t-if="has_ar_name and company.partner_id.x_name_ar" class="hp-ar" t-out="company.partner_id.x_name_ar"/>
+                                <div t-out="company.partner_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
+                                <table class="table-borderless o_ignore_layout_styling hp-kv">
+                                    <tr t-if="(company.vat or company.root_id.vat)">
+                                        <td class="hp-mute" t-out="tax_lbl"/><td><strong t-out="(company.vat or company.root_id.vat)"/></td><td class="hp-ar hp-mute hp-right" t-out="tax_lbl_ar"/>
+                                    </tr>
+                                    <tr t-if="o.invoice_user_id">
+                                        <td class="hp-mute">Contact</td><td><strong t-out="o.invoice_user_id.name"/></td><td class="hp-ar hp-mute hp-right">المسؤول</td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ===== Key facts strip ===== -->
+                <table class="table-borderless o_ignore_layout_styling hp-w100 hp-meta">
+                    <tr>
+                        <td>
+                            <div class="hp-lbl">Invoice Date</div><div class="hp-lbl hp-ar">تاريخ الفاتورة</div>
+                            <div class="hp-val" t-out="o.invoice_date and o.invoice_date.strftime('%d %b %Y')"/>
+                        </td>
+                        <td>
+                            <div class="hp-lbl">Supply Date</div><div class="hp-lbl hp-ar">تاريخ التوريد</div>
+                            <div class="hp-val" t-out="supply_date and supply_date.strftime('%d %b %Y')"/>
+                        </td>
+                        <td>
+                            <div class="hp-lbl">Due Date</div><div class="hp-lbl hp-ar">تاريخ الاستحقاق</div>
+                            <div class="hp-val" t-out="o.invoice_date_due and o.invoice_date_due.strftime('%d %b %Y')"/>
+                        </td>
+                        <td t-if="o.ref">
+                            <t t-if="is_refund"><div class="hp-lbl">Reason / Reference</div><div class="hp-lbl hp-ar">السبب / المرجع</div></t>
+                            <t t-else=""><div class="hp-lbl">Customer PO</div><div class="hp-lbl hp-ar">أمر الشراء</div></t>
+                            <div class="hp-val" t-out="o.ref"/>
+                        </td>
+                        <td t-if="is_refund and o.reversed_entry_id">
+                            <div class="hp-lbl">Original Invoice</div><div class="hp-lbl hp-ar">الفاتورة الأصلية</div>
+                            <div class="hp-val" t-out="o.reversed_entry_id.name"/>
+                        </td>
+                        <td t-if="o.invoice_payment_term_id">
+                            <div class="hp-lbl">Payment Terms</div><div class="hp-lbl hp-ar">شروط الدفع</div>
+                            <div class="hp-val" t-out="o.invoice_payment_term_id.name"/>
+                        </td>
+                        <td>
+                            <div class="hp-lbl">Currency</div><div class="hp-lbl hp-ar">العملة</div>
+                            <div class="hp-val" t-out="cur.name"/>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ===== Lines ===== -->
+                <table class="table-borderless o_ignore_layout_styling hp-lines">
+                    <thead>
+                        <tr>
+                            <th class="hp-center" t-att-style="'width:3%' if desc_only else 'width:4%'">#</th>
+                            <th class="hp-left">Description<div class="hp-ar">الوصف</div></th>
+                            <th t-att-style="'width:7%' if desc_only else 'width:8%'">Qty<div class="hp-ar">الكمية</div></th>
+                            <th t-att-style="'width:10%' if desc_only else 'width:11%'">Unit Price<div class="hp-ar">سعر الوحدة</div></th>
+                            <th t-if="discount_total" style="width:7%">Disc.%<div class="hp-ar">الخصم</div></th>
+                            <th t-att-style="'width:11%' if desc_only else 'width:12%'">Taxable Amt<div class="hp-ar">المبلغ الخاضع</div></th>
+                            <th t-att-style="'width:7%' if desc_only else 'width:7%'">VAT %<div class="hp-ar">النسبة</div></th>
+                            <th t-att-style="'width:8%' if desc_only else 'width:10%'">VAT<div class="hp-ar">الضريبة</div></th>
+                            <th t-att-style="'width:13%' if desc_only else 'width:13%'">Total incl. VAT<div class="hp-ar">الإجمالي</div></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-set="n" t-value="0"/>
+                        <t t-foreach="o.invoice_line_ids.sorted(key=lambda l: (-l.sequence, l.date, l.move_name, -l.id), reverse=True)" t-as="line">
+                            <tr t-if="line.display_type == 'line_section'" class="hp-section">
+                                <td t-att-colspan="9 if discount_total else 8" t-out="line.name"/>
+                            </tr>
+                            <tr t-elif="line.display_type == 'line_note'" class="hp-note">
+                                <td/>
+                                <td t-att-colspan="8 if discount_total else 7" t-out="line.name"/>
+                            </tr>
+                            <tr t-elif="line.display_type == 'product'">
+                                <t t-set="n" t-value="n + 1"/>
+                                <td class="hp-center hp-mute" t-out="n"/>
+                                <td class="hp-left">
+                                    <t t-if="desc_only">
+                                        <!-- "Description only" print: drop the product name when the
+                                             description starts with it; fall back to the product name. -->
+                                        <t t-set="desc" t-value="(line.name or '').strip()"/>
+                                        <t t-foreach="[line.product_id.display_name, line.product_id.name] if line.product_id else []" t-as="pn">
+                                            <t t-if="pn and desc.startswith(pn) and desc[len(pn):len(pn)+1] in ('', '\n', '\r')" t-set="desc" t-value="desc[len(pn):].strip()"/>
+                                        </t>
+                                        <t t-if="not desc" t-set="desc" t-value="line.product_id.name or ''"/>
+                                        <div class="hp-ldesc" t-out="desc"/>
+                                    </t>
+                                    <t t-else="">
+                                        <t t-set="desc" t-value="(line.name or '').split('\n')"/>
+                                        <div class="hp-pname" t-out="desc[0]"/>
+                                        <div t-if="len(desc) &gt; 1" class="hp-pdesc" t-out="'\n'.join(desc[1:])"/>
+                                    </t>
+                                </td>
+                                <td>
+                                    <span t-out="line.quantity" t-options="{'widget': 'float', 'precision': 2}"/>
+                                    <span t-if="line.product_uom_id and line.product_uom_id.name not in ('Units', 'Unit')" class="hp-mute hp-small" t-out="line.product_uom_id.name"/>
+                                </td>
+                                <td t-out="line.price_unit" t-options="{'widget': 'float', 'precision': digits}"/>
+                                <td t-if="discount_total" t-out="line.discount" t-options="{'widget': 'float', 'precision': 2}"/>
+                                <td t-out="line.price_subtotal" t-options="{'widget': 'float', 'precision': digits}"/>
+                                <td t-out="', '.join(('%g' % t.amount) + '%' for t in line.tax_ids) or '0%'"/>
+                                <td t-out="line.price_total - line.price_subtotal" t-options="{'widget': 'float', 'precision': digits}"/>
+                                <td class="hp-strong" t-out="line.price_total" t-options="{'widget': 'float', 'precision': digits}"/>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <!-- ===== QR + words | Totals ===== -->
+                <table class="table-borderless o_ignore_layout_styling hp-w100 hp-bottom" style="page-break-inside: avoid;">
+                    <tr>
+                        <td class="hp-va-top" style="width:52%; padding-right: 6mm;">
+                            <table class="table-borderless o_ignore_layout_styling" t-if="not is_uae and 'l10n_sa_qr_code_str' in o._fields and o.l10n_sa_qr_code_str">
+                                <tr>
+                                    <td class="hp-va-top">
+                                        <div class="hp-qr">
+                                            <span t-out="o.l10n_sa_qr_code_str" t-options="{'widget': 'barcode', 'symbology': 'QR', 'width': 200, 'height': 200, 'img_style': 'width:27mm;height:27mm;'}"/>
+                                        </div>
+                                    </td>
+                                    <td class="hp-va-top hp-small hp-mute" style="padding-left:3mm;">
+                                        <strong class="hp-ink">ZATCA e-invoice QR</strong><br/>
+                                        <span class="hp-ar">رمز الاستجابة السريعة للفاتورة الإلكترونية</span><br/>
+                                        Scan with the ZATCA VAT app to verify this invoice.
+                                    </td>
+                                </tr>
+                            </table>
+                            <div class="hp-words">
+                                <div class="hp-lbl">Amount in words / المبلغ كتابةً</div>
+                                <div class="hp-strong" t-out="cur.amount_to_text(o.amount_total)"/>
+                                <t t-if="o.env['res.lang'].sudo().search_count([('code', '=', 'ar_001'), ('active', '=', True)])">
+                                    <div class="hp-strong hp-ar hp-rtl" t-out="cur.with_context(lang='ar_001').amount_to_text(o.amount_total)"/>
+                                </t>
+                            </div>
+                            <!-- UAE (FTA): VAT must also be shown in AED when invoicing in another currency -->
+                            <table t-if="cur != ccur and is_uae" class="table-borderless o_ignore_layout_styling hp-totals hp-sar">
+                                <tr><td colspan="3" class="hp-lbl">Equivalent in <span t-out="ccur.name"/> / <t t-if="is_uae">المعادل بالدرهم</t><t t-else="">المعادل بالريال</t></td></tr>
+                                <tr>
+                                    <td>Taxable amount</td><td/>
+                                    <td class="hp-amt" t-out="abs(o.amount_untaxed_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
+                                </tr>
+                                <tr>
+                                    <td>VAT</td><td/>
+                                    <td class="hp-amt" t-out="abs(o.amount_tax_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total</strong></td><td/>
+                                    <td class="hp-amt" t-out="abs(o.amount_total_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
+                                </tr>
+                            </table>
+                        </td>
+                        <td class="hp-va-top">
+                            <table class="table-borderless o_ignore_layout_styling hp-totals">
+                                <tr>
+                                    <td>Total excl. VAT</td><td class="hp-ar hp-center hp-mute">الإجمالي غير شامل الضريبة</td>
+                                    <td class="hp-amt" t-out="o.amount_untaxed + discount_total" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                                <tr t-if="discount_total">
+                                    <td>Discount</td><td class="hp-ar hp-center hp-mute">الخصم</td>
+                                    <td class="hp-amt" t-out="-discount_total" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                                <tr>
+                                    <td>Taxable amount</td><td class="hp-ar hp-center hp-mute">الإجمالي الخاضع للضريبة</td>
+                                    <td class="hp-amt" t-out="o.amount_untaxed" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                                <tr>
+                                    <td>VAT</td><td class="hp-ar hp-center hp-mute">ضريبة القيمة المضافة</td>
+                                    <td class="hp-amt" t-out="o.amount_tax" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                                <tr class="hp-grand">
+                                    <td><t t-if="is_refund">Total Credit</t><t t-else="">Total Due</t></td>
+                                    <td class="hp-ar hp-center"><t t-if="is_refund">إجمالي الإشعار</t><t t-else="">المبلغ المستحق</t></td>
+                                    <td class="hp-amt" t-out="o.amount_total" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                                <!-- Paid / residual (only when printing "with payments") -->
+                                <tr t-if="print_with_payments and o.amount_residual != o.amount_total">
+                                    <td>Amount Due</td><td class="hp-ar hp-center hp-mute">المتبقي</td>
+                                    <td class="hp-amt" t-out="o.amount_residual" t-options="{'widget': 'monetary', 'display_currency': cur}"/>
+                                </tr>
+                            </table>
+                            <!-- ZATCA: VAT must also be shown in SAR when invoicing in another currency -->
+                            <table t-if="cur != ccur and not is_uae" class="table-borderless o_ignore_layout_styling hp-totals hp-sar">
+                                <tr><td colspan="3" class="hp-lbl">Equivalent in <span t-out="ccur.name"/> / <t t-if="is_uae">المعادل بالدرهم</t><t t-else="">المعادل بالريال</t></td></tr>
+                                <tr>
+                                    <td>Taxable amount</td><td/>
+                                    <td class="hp-amt" t-out="abs(o.amount_untaxed_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
+                                </tr>
+                                <tr>
+                                    <td>VAT</td><td/>
+                                    <td class="hp-amt" t-out="abs(o.amount_tax_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total</strong></td><td/>
+                                    <td class="hp-amt" t-out="abs(o.amount_total_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ===== Exemption / zero-rate reasons (l10n_sa_edi) ===== -->
+                <t t-set="exempt_reasons" t-value="'l10n_sa_exemption_reason_code' in o.env['account.tax']._fields and product_lines.tax_ids.filtered(lambda t: t.amount == 0 and t.l10n_sa_exemption_reason_code).mapped(lambda t: t.l10n_sa_exemption_reason_code)"/>
+                <div t-if="exempt_reasons" class="hp-small hp-mute" style="margin-top:2mm;">
+                    VAT exemption / zero-rate reason: <span t-out="', '.join(exempt_reasons)"/>
+                </div>
+
+                <!-- ===== Bank | Terms ===== -->
+                <table class="table-borderless o_ignore_layout_styling hp-w100 hp-cards" style="page-break-inside: avoid;">
+                    <tr>
+                        <td class="hp-card-cell hp-pad-r">
+                            <div class="hp-card" t-if="bank">
+                                <table class="table-borderless o_ignore_layout_styling hp-w100 hp-card-head"><tr>
+                                    <td>BANK DETAILS</td><td class="hp-right hp-ar">بيانات البنك</td>
+                                </tr></table>
+                                <table class="table-borderless o_ignore_layout_styling hp-kv hp-bank">
+                                    <t t-set="bank_iban" t-value="('x_iban' in bank._fields and bank.x_iban) or (bank.acc_type == 'iban' and bank.acc_number) or False"/>
+                                    <tr><td class="hp-mute">Beneficiary Name</td><td t-out="legal_name if (not bank.acc_holder_name or bank.acc_holder_name == company.name) else bank.acc_holder_name"/></tr>
+                                    <tr t-if="bank.bank_id"><td class="hp-mute">Beneficiary Bank</td><td t-out="bank.bank_id.name"/></tr>
+                                    <tr t-if="bank.acc_type != 'iban' or ('x_iban' in bank._fields and bank.x_iban)"><td class="hp-mute">Account No (<t t-out="(bank.currency_id or company.currency_id).name"/>)</td><td t-out="bank.acc_number"/></tr>
+                                    <tr t-if="bank_iban"><td class="hp-mute">IBAN</td><td t-out="bank_iban"/></tr>
+                                    <tr t-if="bank.bank_id.bic"><td class="hp-mute">Swift</td><td t-out="bank.bank_id.bic"/></tr>
+                                    <tr><td class="hp-mute">Reference</td><td t-out="o.payment_reference or o.name"/></tr>
+                                </table>
+                            </div>
+                        </td>
+                        <td class="hp-card-cell hp-pad-l">
+                            <div class="hp-card hp-terms" t-if="not is_html_empty(o.narration)">
+                                <table class="table-borderless o_ignore_layout_styling hp-w100 hp-card-head"><tr>
+                                    <td>TERMS &amp; NOTES</td><td class="hp-right hp-ar">الشروط والملاحظات</td>
+                                </tr></table>
+                                <div t-field="o.narration"/>
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+
+                <!-- ===== Signatures ===== -->
+                <table class="table-borderless o_ignore_layout_styling hp-w100 hp-sign" style="page-break-inside: avoid;">
+                    <tr>
+                        <td class="hp-pad-r hp-va-bottom">
+                            <t t-set="sig" t-value="'x_hp_signature' in company._fields and (company.x_hp_signature or company.root_id.x_hp_signature)"/>
+                            <t t-set="signer" t-value="'x_hp_signatory' in company._fields and (company.x_hp_signatory or company.root_id.x_hp_signatory)"/>
+                            <div class="hp-sign-space">
+                                <img t-if="sig" t-att-src="image_data_uri(sig)" class="hp-sign-img" alt="Signature"/>
+                                <div t-if="signer" class="hp-small hp-strong" t-out="signer"/>
+                            </div>
+                            <div class="hp-sign-line"><span>Prepared by</span><span class="hp-ar hp-float-r">أعد بواسطة</span></div></td>
+                        <td class="hp-pad-l hp-va-bottom"><div class="hp-sign-line"><span>Received by (name, signature, date)</span><span class="hp-ar hp-float-r">استلم بواسطة</span></div></td>
+                    </tr>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- ================================================================
+         Route customer invoices and credit notes to the Hala document.
+         Vendor bills and anything else keep whatever template Odoo
+         (or the Saudi / GCC localisation) would normally use.
+         ================================================================ -->
+    <!-- Applied after the Saudi app's routing (priority 100 > 99): UAE companies with the switch on get
+         the Hala Pack invoice; the Saudi app's companies keep theirs; everything else uses Odoo's own. -->
+    <template id="report_invoice_route_halapack" inherit_id="account.report_invoice" priority="100">
+        <xpath expr="//t[@t-foreach='docs']" position="replace">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lang" t-value="o.partner_id.lang"/>
+                <t t-set="is_customer_doc" t-value="o.move_type in ('out_invoice', 'out_refund')"/>
+                <t t-set="hp_on" t-value="'x_hp_use_layout' in o.company_id._fields and o.company_id.x_hp_use_layout"/>
+                <t t-set="ksa_on" t-value="'x_use_hala_layout' in o.company_id._fields and o.company_id.x_use_hala_layout"/>
+                <t t-if="hp_on and is_customer_doc" t-call="halapack_invoice_layout.report_invoice_halapack" t-lang="lang"/>
+                <t t-elif="ksa_on and is_customer_doc" t-call="hala_invoice_layout.report_invoice_hala" t-lang="lang"/>
+                <t t-else="" t-call="{{ o._get_name_invoice_report() }}" t-lang="lang"/>
+            </t>
+        </xpath>
+    </template>
+    <!-- "Invoices with payments" (account.report_invoice_with_payments) calls
+         account.report_invoice with print_with_payments=True, so it is covered too. -->
+
+    <!-- Second print option: same layout, lines show the description only (no product name). -->
+    <template id="report_invoice_desc_only">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="lang" t-value="o.partner_id.lang"/>
+                <t t-set="desc_only" t-value="True"/>
+                <t t-call="halapack_invoice_layout.report_invoice_halapack" t-lang="lang"/>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_invoice_desc_only" model="ir.actions.report">
+        <field name="name">UAE Invoice (description only)</field>
+        <field name="model">account.move</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">halapack_invoice_layout.report_invoice_desc_only</field>
+        <field name="report_file">halapack_invoice_layout.report_invoice_desc_only</field>
+        <field name="print_report_name">(object._get_report_base_filename())</field>
+        <field name="paperformat_id" ref="halapack_invoice_layout.paperformat_halapack_a4"/>
+        <field name="domain" eval="[('move_type', 'in', ('out_invoice', 'out_refund')), ('company_id.x_hp_use_layout', '=', True)]"/>
+        <field name="binding_model_id" ref="account.model_account_move"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

@@ -25,12 +25,6 @@
             <t t-set="supply_date" t-value="('delivery_date' in o._fields and o.delivery_date) or ('l10n_sa_delivery_date' in o._fields and o.l10n_sa_delivery_date) or o.invoice_date"/>
             <t t-set="bank" t-value="o.partner_bank_id or company.partner_id.bank_ids[:1]"/>
             <t t-set="has_ar_name" t-value="'x_name_ar' in partner._fields"/>
-            <!-- UAE companies: TRN / trade licence labels, AED equivalents, no ZATCA QR. -->
-            <t t-set="is_uae" t-value="(company.country_id.code or company.root_id.country_id.code) == 'AE'"/>
-            <t t-set="tax_lbl" t-value="'TRN' if is_uae else 'VAT No.'"/>
-            <t t-set="tax_lbl_ar" t-value="'رقم التسجيل الضريبي' if is_uae else 'الرقم الضريبي'"/>
-            <t t-set="reg_lbl" t-value="'Trade Licence' if is_uae else 'CR No.'"/>
-            <t t-set="reg_lbl_ar" t-value="'الرخصة التجارية' if is_uae else 'السجل التجاري'"/>
 
             <div class="page hala-invoice">
 
@@ -63,8 +57,8 @@
                                 <span t-out="o.name if o.name != '/' else ''"/>
                             </div>
                             <div class="hala-mute hala-small hala-nowrap">
-                                <t t-out="tax_lbl"/> <strong t-out="(company.vat or company.root_id.vat)"/>
-                                <t t-if="(company.company_registry or company.root_id.company_registry)"> · <t t-out="reg_lbl"/> <strong t-out="(company.company_registry or company.root_id.company_registry)"/></t>
+                                VAT No. <strong t-out="(company.vat or company.root_id.vat)"/>
+                                <t t-if="(company.company_registry or company.root_id.company_registry)"> · CR No. <strong t-out="(company.company_registry or company.root_id.company_registry)"/></t>
                             </div>
                         </td>
                     </tr>
@@ -83,13 +77,13 @@
                                 <div t-out="partner" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
                                 <table class="table-borderless o_ignore_layout_styling hala-kv">
                                     <tr t-if="commercial.vat">
-                                        <td class="hala-mute" t-out="tax_lbl"/><td><strong t-out="commercial.vat"/></td><td class="hala-ar hala-mute hala-right" t-out="tax_lbl_ar"/>
+                                        <td class="hala-mute">VAT No.</td><td><strong t-out="commercial.vat"/></td><td class="hala-ar hala-mute hala-right">الرقم الضريبي</td>
                                     </tr>
                                     <tr t-if="'l10n_sa_additional_identification_number' in commercial._fields and commercial.l10n_sa_additional_identification_number">
                                         <td class="hala-mute">ID No.</td><td><strong t-out="commercial.l10n_sa_additional_identification_number"/></td><td class="hala-ar hala-mute hala-right">رقم الهوية / السجل</td>
                                     </tr>
                                     <tr t-elif="commercial.company_registry if 'company_registry' in commercial._fields else False">
-                                        <td class="hala-mute" t-out="reg_lbl"/><td><strong t-out="commercial.company_registry"/></td><td class="hala-ar hala-mute hala-right" t-out="reg_lbl_ar"/>
+                                        <td class="hala-mute">CR No.</td><td><strong t-out="commercial.company_registry"/></td><td class="hala-ar hala-mute hala-right">السجل التجاري</td>
                                     </tr>
                                 </table>
                             </div>
@@ -104,7 +98,7 @@
                                 <div t-out="company.partner_id" t-options="{'widget': 'contact', 'fields': ['address'], 'no_marker': True}"/>
                                 <table class="table-borderless o_ignore_layout_styling hala-kv">
                                     <tr t-if="(company.vat or company.root_id.vat)">
-                                        <td class="hala-mute" t-out="tax_lbl"/><td><strong t-out="(company.vat or company.root_id.vat)"/></td><td class="hala-ar hala-mute hala-right" t-out="tax_lbl_ar"/>
+                                        <td class="hala-mute">VAT No.</td><td><strong t-out="(company.vat or company.root_id.vat)"/></td><td class="hala-ar hala-mute hala-right">الرقم الضريبي</td>
                                     </tr>
                                     <tr t-if="o.invoice_user_id">
                                         <td class="hala-mute">Contact</td><td><strong t-out="o.invoice_user_id.name"/></td><td class="hala-ar hala-mute hala-right">المسؤول</td>
@@ -214,7 +208,7 @@
                 <table class="table-borderless o_ignore_layout_styling hala-w100 hala-bottom" style="page-break-inside: avoid;">
                     <tr>
                         <td class="hala-va-top" style="width:52%; padding-right: 6mm;">
-                            <table class="table-borderless o_ignore_layout_styling" t-if="not is_uae and 'l10n_sa_qr_code_str' in o._fields and o.l10n_sa_qr_code_str">
+                            <table class="table-borderless o_ignore_layout_styling" t-if="'l10n_sa_qr_code_str' in o._fields and o.l10n_sa_qr_code_str">
                                 <tr>
                                     <td class="hala-va-top">
                                         <div class="hala-qr">
@@ -235,22 +229,6 @@
                                     <div class="hala-strong hala-ar hala-rtl" t-out="cur.with_context(lang='ar_001').amount_to_text(o.amount_total)"/>
                                 </t>
                             </div>
-                            <!-- UAE (FTA): VAT must also be shown in AED when invoicing in another currency -->
-                            <table t-if="cur != ccur and is_uae" class="table-borderless o_ignore_layout_styling hala-totals hala-sar">
-                                <tr><td colspan="3" class="hala-lbl">Equivalent in <span t-out="ccur.name"/> / <t t-if="is_uae">المعادل بالدرهم</t><t t-else="">المعادل بالريال</t></td></tr>
-                                <tr>
-                                    <td>Taxable amount</td><td/>
-                                    <td class="hala-amt" t-out="abs(o.amount_untaxed_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
-                                </tr>
-                                <tr>
-                                    <td>VAT</td><td/>
-                                    <td class="hala-amt" t-out="abs(o.amount_tax_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
-                                </tr>
-                                <tr>
-                                    <td><strong>Total</strong></td><td/>
-                                    <td class="hala-amt" t-out="abs(o.amount_total_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>
-                                </tr>
-                            </table>
                         </td>
                         <td class="hala-va-top">
                             <table class="table-borderless o_ignore_layout_styling hala-totals">
@@ -282,8 +260,8 @@
                                 </tr>
                             </table>
                             <!-- ZATCA: VAT must also be shown in SAR when invoicing in another currency -->
-                            <table t-if="cur != ccur and not is_uae" class="table-borderless o_ignore_layout_styling hala-totals hala-sar">
-                                <tr><td colspan="3" class="hala-lbl">Equivalent in <span t-out="ccur.name"/> / <t t-if="is_uae">المعادل بالدرهم</t><t t-else="">المعادل بالريال</t></td></tr>
+                            <table t-if="cur != ccur" class="table-borderless o_ignore_layout_styling hala-totals hala-sar">
+                                <tr><td colspan="3" class="hala-lbl">Equivalent in <span t-out="ccur.name"/> / المعادل بالريال</td></tr>
                                 <tr>
                                     <td>Taxable amount</td><td/>
                                     <td class="hala-amt" t-out="abs(o.amount_untaxed_signed)" t-options="{'widget': 'monetary', 'display_currency': ccur}"/>

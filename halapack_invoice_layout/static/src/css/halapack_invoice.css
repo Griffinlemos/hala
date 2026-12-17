@@ -1,0 +1,95 @@
+/* Hala tax invoice (brand blue and red at 60% strength). Written for wkhtmltopdf (old WebKit): tables and floats only, no flex/grid. */
+.hp-invoice, .hp-header, .hp-footer {
+    font-family: "Lato", "Noto Sans", "Noto Sans Arabic", "DejaVu Sans", sans-serif;
+    color: #0F1218; font-size: 16.4px; line-height: 1.35;
+}
+/* Reset: Bootstrap 5 table borders show up in wkhtmltopdf PDFs, so clear them first.
+   The specific borders below are re-applied with later, equally specific rules. */
+.hp-invoice table, .hp-invoice tbody, .hp-invoice thead, .hp-invoice tr, .hp-invoice td, .hp-invoice th,
+.hp-header table, .hp-header tbody, .hp-header tr, .hp-header td,
+.hp-footer table, .hp-footer tbody, .hp-footer tr, .hp-footer td {
+    border: 0 none; box-shadow: none; background-color: transparent;
+}
+
+.hp-ar { font-family: "Noto Sans Arabic", "Noto Naskh Arabic", "DejaVu Sans", sans-serif; }
+.hp-rtl { direction: rtl; text-align: right; }
+.hp-w100 { width: 100%; border-collapse: collapse; }
+.hp-right { text-align: right; }
+.hp-left { text-align: left !important; }
+.hp-center { text-align: center !important; }
+.hp-nowrap { white-space: nowrap; }
+.hp-va-top { vertical-align: top; }
+.hp-va-middle { vertical-align: middle; }
+.hp-mute { color: #3F4654; font-weight: 500; }
+.hp-ink { color: #0F1218; }
+.hp-small { font-size: 13.7px; }
+.hp-strong { font-weight: 700; }
+.hp-float-r { float: right; }
+.hp-pad-r { padding-right: 2mm; }
+.hp-pad-l { padding-left: 2mm; }
+
+/* header / footer */
+.hp-topbar { height: 3mm; background: #828CB6; margin-bottom: 3mm; position: relative; }
+.hp-topbar-red { position: absolute; right: 0; top: 0; height: 3mm; width: 30%; background: #DE837F; }
+.hp-logo { max-height: 17mm; max-width: 70mm; }
+.hp-division-logo { max-height: 16mm; max-width: 80mm; }
+.hp-footer { border-top: 2px solid #DE837F; padding-top: 2mm; font-size: 13px; color: #3F4654; }
+.hp-footer strong { color: #2F3F86; }
+
+/* title */
+.hp-title-block { margin-top: 2mm; }
+.hp-seller-name { font-weight: 700; font-size: 17.8px; }
+.hp-doc-title { font-size: 34.2px; font-weight: 700; color: #2F3F86; letter-spacing: 1px; line-height: 1; }
+.hp-doc-title-ar { font-size: 26px; font-weight: 600; color: #D9706B; margin-top: 1mm; }
+.hp-doc-number { font-size: 19.2px; font-weight: 700; margin-top: 2mm; }
+
+/* cards */
+.hp-cards { margin-top: 4mm; }
+.hp-card-cell { width: 50%; vertical-align: top; }
+.hp-card { border: 1px solid #C9CEDA; border-radius: 2mm; padding: 3mm 4mm; min-height: 24mm; }
+table.hp-card-head { border-bottom: 1px solid #C9CEDA; margin-bottom: 1.5mm; }
+.hp-card-head td { color: #2F3F86; font-weight: 700; font-size: 13.7px; letter-spacing: .6px; padding-bottom: 1mm; }
+.hp-party-name { font-weight: 700; font-size: 17.8px; }
+.hp-kv { margin-top: 1.5mm; font-size: 15px; width: 100%; }
+.hp-kv td { padding: .5mm 2mm .5mm 0; }
+.hp-bank td:first-child { white-space: nowrap; padding-right: 3mm; }
+.hp-bank td:last-child { font-family: "DejaVu Sans Mono", monospace; font-size: 14.3px; font-weight: 600; }
+
+/* key facts */
+table.hp-meta { margin-top: 5mm; background: #F4F6FC; border: 1px solid #C9CEDA; }
+.hp-meta td { padding: 3mm 3.5mm; vertical-align: top; }
+.hp-lbl { font-weight: 600; font-size: 12.3px; color: #3F4654; text-transform: uppercase; letter-spacing: .4px; }
+.hp-val { font-weight: 700; font-size: 16.4px; margin-top: .6mm; }
+
+/* lines */
+.hp-lines { width: 100%; border-collapse: collapse; margin-top: 5mm; }
+.hp-lines thead { display: table-header-group; }
+.hp-lines tr { page-break-inside: avoid; }
+.hp-lines th { background: #828CB6; color: #fff; font-weight: 600; font-size: 13.7px; padding: 2mm 2mm; text-align: right; vertical-align: bottom; }
+.hp-lines th .hp-ar { font-weight: 400; color: #fff; }
+.hp-lines td { padding: 2.4mm 2mm; border-bottom: 1px solid #C9CEDA; text-align: right; vertical-align: top; }
+.hp-pname { font-weight: 700; }
+.hp-ldesc { color: #0F1218; white-space: pre-line; line-height: 1.3; }
+.hp-pdesc { color: #3F4654; font-size: 15px; white-space: pre-line; }
+.hp-section td { background: #F4F6FC; font-weight: 700; text-align: left; }
+.hp-note td { font-style: italic; color: #3F4654; text-align: left; }
+
+/* totals */
+.hp-bottom { margin-top: 4mm; }
+.hp-qr { border: 1px solid #C9CEDA; border-radius: 1.5mm; padding: 1mm; }
+.hp-words { margin-top: 3mm; }
+.hp-totals { width: 100%; border-collapse: collapse; }
+.hp-totals td { padding: 2mm 2.5mm; border-bottom: 1px solid #C9CEDA; white-space: nowrap; }
+.hp-totals td.hp-ar { font-size: 14.3px; }
+.hp-amt { text-align: right; font-weight: 600; }
+.hp-grand td { background: #DE837F; color: #fff !important; font-weight: 800; font-size: 19.2px; border: none; }
+.hp-sar { margin-top: 2mm; font-size: 15px; }
+.hp-sar td { border-bottom: 1px dashed #C9CEDA; padding: 1mm 2mm; }
+
+/* terms / sign */
+.hp-terms p { margin: 0 0 1mm 0; font-size: 14.3px; }
+.hp-sign { margin-top: 2mm; }
+.hp-va-bottom { vertical-align: bottom; }
+.hp-sign-space { min-height: 4mm; }
+.hp-sign-img { max-height: 12mm; max-width: 55mm; display: block; }
+.hp-sign-line { border-top: 1px solid #9AA0AE; padding-top: 1.2mm; font-size: 13.7px; color: #3F4654; }

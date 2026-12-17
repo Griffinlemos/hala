@@ -18,10 +18,12 @@
         <field name="dpi">90</field>
     </record>
 
+    <!-- The slim Hala page format is set on the Hala companies (see company_data.xml), not on the
+         shared invoice reports, so other companies keep Odoo's standard page format. -->
     <record id="account.account_invoices" model="ir.actions.report">
-        <field name="paperformat_id" ref="paperformat_hala_a4"/>
+        <field name="paperformat_id" eval="False"/>
     </record>
     <record id="account.account_invoices_without_payment" model="ir.actions.report">
-        <field name="paperformat_id" ref="paperformat_hala_a4"/>
+        <field name="paperformat_id" eval="False"/>
     </record>
 </odoo>

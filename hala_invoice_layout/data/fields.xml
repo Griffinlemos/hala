@@ -56,4 +56,20 @@
         <field name="ttype">char</field>
         <field name="state">manual</field>
     </record>
+    <!-- Switch per company: Hala layout on/off. New companies start off (standard Odoo layout). -->
+    <record id="field_res_company_x_use_hala_layout" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_use_hala_layout</field>
+        <field name="field_description">Use Hala invoice layout</field>
+        <field name="ttype">boolean</field>
+        <field name="state">manual</field>
+    </record>
+    <!-- Internal marker so the switch is turned on only once for existing Hala companies. -->
+    <record id="field_res_company_x_hala_layout_init" model="ir.model.fields">
+        <field name="model_id" ref="base.model_res_company"/>
+        <field name="name">x_hala_layout_init</field>
+        <field name="field_description">Hala layout initialised</field>
+        <field name="ttype">boolean</field>
+        <field name="state">manual</field>
+    </record>
 </odoo>

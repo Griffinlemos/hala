@@ -33,11 +33,13 @@
             <xpath expr="//page[@name='general_info']" position="after">
                 <page string="Invoice" name="hala_invoice">
                     <group>
+                        <field name="x_use_hala_layout"/>
                         <field name="x_legal_name" placeholder="e.g. Hala Material Handling Company"/>
                         <field name="x_invoice_signature" widget="image" options="{'size': [240, 90]}"/>
                         <field name="x_invoice_signatory" placeholder="e.g. Ahmed Ali, Accounts Manager"/>
                     </group>
-                    <div class="text-muted">Printed as the Seller, in the footer and as the default bank beneficiary on invoices. The company name above stays at the top of the invoice. Leave empty to use the company name everywhere.</div>
+                    <div class="text-muted">Use Hala invoice layout: tick to print this company's customer invoices in the Hala format (branches follow their main company). Untick for the standard Odoo invoice.</div>
+                    <div class="text-muted">Legal Name: printed as the Seller, in the footer and as the default bank beneficiary on invoices. The company name above stays at the top of the invoice. Leave empty to use the company name everywhere.</div>
                     <div class="text-muted">Signature: upload a PNG (signature or signature + stamp) on a white or transparent background. It prints above "Prepared by" on every invoice. To change it, upload a new image here.</div>
                 </page>
             </xpath>

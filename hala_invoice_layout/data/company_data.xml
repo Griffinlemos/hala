@@ -6,10 +6,10 @@
         <value model="res.company" search="[('id', '=', ref('base.main_company')), ('x_legal_name', '=', False)]"/>
         <value eval="{'x_legal_name': 'Hala Material Handling Company'}"/>
     </function>
-    <!-- Turn the Hala layout on once for companies that already use it (Hala and its branches).
+    <!-- Turn the Hala layout on once for the Cooltecnika branch (a branch under the Hala company).
          Runs only for companies not yet initialised, so switching it off later is kept. -->
     <function model="res.company" name="write">
-        <value model="res.company" search="[('x_hala_layout_init', '=', False), '|', ('x_legal_name', '!=', False), ('parent_id.x_legal_name', '!=', False)]"/>
+        <value model="res.company" search="[('x_hala_layout_init', '=', False), ('parent_id.x_legal_name', '!=', False)]"/>
         <value eval="{'x_use_hala_layout': True, 'x_hala_layout_init': True, 'paperformat_id': ref('hala_invoice_layout.paperformat_hala_a4')}"/>
     </function>
 </odoo>

@@ -342,7 +342,7 @@
         <xpath expr="//t[@t-foreach='docs']" position="replace">
             <t t-foreach="docs" t-as="o">
                 <t t-set="lang" t-value="o.partner_id.lang"/>
-                <t t-set="hala_on" t-value="'x_use_hala_layout' in o.company_id._fields and (o.company_id.x_use_hala_layout or o.company_id.root_id.x_use_hala_layout)"/>
+                <t t-set="hala_on" t-value="'x_use_hala_layout' in o.company_id._fields and o.company_id.x_use_hala_layout"/>
                 <t t-if="hala_on and o.move_type in ('out_invoice', 'out_refund')" t-call="hala_invoice_layout.report_invoice_hala" t-lang="lang"/>
                 <t t-else="" t-call="{{ o._get_name_invoice_report() }}" t-lang="lang"/>
             </t>
@@ -370,7 +370,7 @@
         <field name="report_file">hala_invoice_layout.report_invoice_desc_only</field>
         <field name="print_report_name">(object._get_report_base_filename())</field>
         <field name="paperformat_id" ref="hala_invoice_layout.paperformat_hala_a4"/>
-        <field name="domain" eval="[('move_type', 'in', ('out_invoice', 'out_refund')), '|', ('company_id.x_use_hala_layout', '=', True), ('company_id.parent_id.x_use_hala_layout', '=', True)]"/>
+        <field name="domain" eval="[('move_type', 'in', ('out_invoice', 'out_refund')), ('company_id.x_use_hala_layout', '=', True)]"/>
         <field name="binding_model_id" ref="account.model_account_move"/>
         <field name="binding_type">report</field>
     </record>
